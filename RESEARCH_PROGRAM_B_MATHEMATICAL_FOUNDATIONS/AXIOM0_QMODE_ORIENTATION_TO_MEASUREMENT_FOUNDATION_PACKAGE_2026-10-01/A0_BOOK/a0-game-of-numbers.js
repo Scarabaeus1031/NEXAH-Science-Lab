@@ -72,6 +72,8 @@
       const phase = remainder === 0 ? '0' : `${remainder / a}/${modulus / a}`;
       return `<li data-clock-row="${modulus}"><b>Mod ${modulus}</b> <span>${number} = ${Math.floor(number / modulus)} × ${modulus} + ${remainder}</span> <small>Phase ${phase}${modulus === 360 ? ` · ${remainder}°` : ''}</small></li>`;
     }).join('');
+    $('wheelClockShared24').textContent = String(number % 24);
+    $('wheelClockShared30').textContent = String(number % 30);
     const comparing = clockAddressExamples.has(clockAddressSource.value);
     const comparison = $('wheelClockAddressComparison');
     comparison.hidden = !comparing;

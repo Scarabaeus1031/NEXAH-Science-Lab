@@ -86,9 +86,22 @@ for (const [address, rest390, angle] of [[390, 0, 30], [780, 0, 60], [4680, 0, 0
     nodes.wheelClockAddressValues.innerHTML.includes(' · ' + angle + '°</small>'),
     'Clock Address keeps the mod 390 rest and the mod 360 angle at ' + address);
 }
+const ringRest = modulus => Number(clockRings.get(`[data-clock-mod="${modulus}"]`).dataset.clockRest);
+for (const [address, shared24, shared30] of [[219, 3, 9], [570, 18, 0], [4680, 0, 0]]) {
+  nodes.wheelClockAddressSource.value = String(address);
+  nodes.wheelClockAddressSource.events.change();
+  ok(clockCenter.textContent === address &&
+    nodes.wheelClockShared24.textContent === String(shared24) &&
+    [408, 432].every(modulus => ringRest(modulus) % 24 === shared24) &&
+    nodes.wheelClockShared30.textContent === String(shared30) &&
+    [360, 390].every(modulus => ringRest(modulus) % 30 === shared30),
+    'Clock Address shares both reduced residues at ' + address);
+}
+ok(html.includes('Winkeltempo Mod 360 zu Mod 390 · <strong>13:12</strong>'), '2+2 shows the angle-speed ratio');
 nodes.wheelClockAddressSource.value = 'step';
 nodes.wheelClockAddressSource.events.change();
 ok(clockCenter.textContent === 0 && clockRests() === '0,0,0,0,0,0' &&
+  nodes.wheelClockShared24.textContent === '0' && nodes.wheelClockShared30.textContent === '0' &&
   nodes.wheelClockAddressComparison.hidden, 'Returning to step mode restores the current step');
 const ui=box.GameOfNumbersView;function command(action,value,from=parent){listeners.message({source:from,data:{type:'worlds-play-command',action,value}})}function tick(){[...timers.values()].forEach(fn=>fn())}function draw(){const callbacks=[...rafs.values()];rafs.clear();callbacks.forEach(fn=>fn(100))}
 ok(ui.snapshot().config.world==='euler'&&timers.size===0,'Euler ready without autoplay');draw();
