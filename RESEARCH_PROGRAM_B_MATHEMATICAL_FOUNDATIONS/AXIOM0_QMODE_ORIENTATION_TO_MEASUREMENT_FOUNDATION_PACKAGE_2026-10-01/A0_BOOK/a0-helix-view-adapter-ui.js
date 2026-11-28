@@ -144,9 +144,10 @@
   const stackLinks=root.querySelector('[data-hv-stack-snapshots]');
   const primeCubeLink=root.querySelector('[data-hv-primecube-return]');
   const primeCubeRecordLink=root.querySelector('[data-hv-primecube-record]');
+  const sourceCheck=root.querySelector('[data-hv-n0419-source-check]');
   const stackSnapshots=M.buildPrimeResidueGeometry(M.primeResidueRecords()).stack51;
-  function cubeReturnUrl(record,target='shadow-cube-slice-overlay'){
-    const query=new URLSearchParams({helix:record.sourceIds[0]});
+  function cubeReturnUrl(record,target='shadow-cube-slice-overlay',sourceQuery){
+    const query=M.n0419RouteQuery(record.sourceIds[0],sourceQuery);
     return 'A0_PRIMECUBE_GAP_FOLD_LAB.html?'+query+'#'+target;
   }
   stackSnapshots.forEach(record=>{
@@ -527,9 +528,12 @@
     recordEl.textContent=info.recordId;pairEl.textContent=mode==='residue'?String(info.prime):strandMode==='double'?`${info.pair[0]} ↔ ${info.pair[1]}`:`${info.single[0]}`;
     primeCubeLink.hidden=mode!=='residue';
     primeCubeRecordLink.hidden=mode!=='residue';
+    if(sourceCheck)sourceCheck.textContent='';
     if(mode==='residue'){
+      const sourceQuery=new URLSearchParams(location.search);
       primeCubeLink.href=cubeReturnUrl(list[selected]);
-      primeCubeRecordLink.href=cubeReturnUrl(list[selected],'primecube-helix-return');
+      primeCubeRecordLink.href=cubeReturnUrl(list[selected],'primecube-helix-return',sourceQuery);
+      if(sourceCheck)sourceCheck.textContent=M.n0419SourceCheck(M.n0419RouteQuery(info.recordId,sourceQuery));
       primeCubeRecordLink.textContent=`Record ${info.prime} im PrimeCube öffnen ↗`;
     }
     if(mode==='zeta'){

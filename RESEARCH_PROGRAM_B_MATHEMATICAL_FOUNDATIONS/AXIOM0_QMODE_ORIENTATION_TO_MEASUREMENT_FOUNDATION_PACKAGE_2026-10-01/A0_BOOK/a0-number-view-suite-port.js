@@ -188,8 +188,11 @@
     if (pairPanel && helixRecords) {
       renderHelixPair(pairPanel, [helixRecords.get(419), helixRecords.get(661)]);
     }
-    if (helixRecords && root.location?.hash === "#primecube-helix-return") {
-      const sourceId = new URLSearchParams(root.location.search).get("helix");
+    const sourceQuery = helixRecords && root.location?.hash === "#primecube-helix-return"
+      ? new URLSearchParams(root.location.search)
+      : null;
+    if (sourceQuery) {
+      const sourceId = sourceQuery.get("helix");
       const linkedRecord = [...helixRecords.values()].find(record => record.sourceIds[0] === sourceId);
       if (linkedRecord) n = linkedRecord.prime;
     }
@@ -222,7 +225,9 @@
           ? `${helix.residue77} + 77 × ${helix.band} = ${helix.helixReturn} · ${helix.exact ? "EXAKT" : "ABWEICHUNG"}`
           : "—");
         helixLink.hidden = !helix;
-        if (helix) helixLink.href = `A0_HELIX_VIEW_ADAPTER.html?helix=${encodeURIComponent(state.address.returnId)}#helix-prime-record`;
+        const returnQuery = helixModel.n0419RouteQuery(state.address.returnId, sourceQuery);
+        set("n0419-source-check", helixModel.n0419SourceCheck(returnQuery));
+        if (helix) helixLink.href = `A0_HELIX_VIEW_ADAPTER.html?${returnQuery}#helix-prime-record`;
       }
       set("status", `${state.stageIndex + 1}/7 · ${state.stage} · TRACE ${visited.size}/7`);
       set("cycle", `PHASE ${state.stageIndex + 1}/7 · t=${tickCount} · CYCLE ${completedCycles}`);

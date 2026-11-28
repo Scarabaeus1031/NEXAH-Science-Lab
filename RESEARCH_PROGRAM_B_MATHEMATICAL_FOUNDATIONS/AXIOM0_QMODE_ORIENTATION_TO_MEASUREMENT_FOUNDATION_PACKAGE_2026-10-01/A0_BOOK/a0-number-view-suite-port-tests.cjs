@@ -71,15 +71,16 @@ ok(primecube.includes("data-nvp-cycle"), "visible phase and cycle counter");
 
 const helixUi = fs.readFileSync(path.join(__dirname, "a0-helix-view-adapter-ui.js"), "utf8");
 const urlBuilder = helixUi.match(/  function cubeReturnUrl\(record[^\n]*\n[\s\S]*?\n  }/)[0];
-const cubeReturnUrl = vm.runInNewContext(`(${urlBuilder.trim()})`, { URLSearchParams });
+const cubeReturnUrl = vm.runInNewContext(`(${urlBuilder.trim()})`, { M: helix });
 const portSource = fs.readFileSync(path.join(__dirname, "a0-number-view-suite-port.js"), "utf8");
-function openReturn(record, target) {
-  const location = new URL(cubeReturnUrl(record, target), "file:///a0/");
+function mountReturn(record, target, sourceQuery) {
+  const location = new URL(cubeReturnUrl(record, target, sourceQuery), "file:///a0/");
   const sandbox = { URLSearchParams, location, A0PrimecubeModel: cube, A0HelixViewAdapter: helix };
   vm.runInNewContext(portSource, sandbox);
   const input = { value: "661", addEventListener() {} };
   const readout = { textContent: "" };
   const link = { href: "" };
+  const sourceCheck = { textContent: "" };
   const host = {
     dataset: { defaultN: "661" },
     querySelectorAll() { return []; },
@@ -88,15 +89,50 @@ function openReturn(record, target) {
         "[data-nvp-number]": input,
         "[data-nvp-return]": readout,
         "[data-nvp-helix-link]": link,
+        "[data-nvp-n0419-source-check]": sourceCheck,
       }[selector];
     },
   };
   sandbox.A0NumberViewSuitePort.mount(host);
-  return [location.hash, Number(input.value), readout.textContent];
+  return { address: [location.hash, Number(input.value), readout.textContent], link, sourceCheck };
+}
+function openReturn(record, target) {
+  return mountReturn(record, target).address;
 }
 const returnTarget = "primecube-helix-return";
 eq(openReturn(recordsByPrime.get(661), returnTarget), ["#primecube-helix-return", 661, "PC1111:N0661 · [0,5,5]"]);
 eq(openReturn(recordsByPrime.get(419), returnTarget), ["#primecube-helix-return", 419, "PC1111:N0419 · [0,5,3]"]);
 eq(openReturn({ sourceIds: ["PC1111:N1009"] }, returnTarget), ["#primecube-helix-return", 661, "PC1111:N0661 · [0,5,5]"]);
 eq(openReturn(recordsByPrime.get(419)), ["#shadow-cube-slice-overlay", 661, "PC1111:N0661 · [0,5,5]"]);
+const openResidueLinkSource = helixUi.match(/  function openResidueLink\(\)[^\n]*\n[\s\S]*?\n  }/)[0];
+for (const sourceLSlot of ["1", "4"]) {
+  const record = recordsByPrime.get(419);
+  for (const lSlot of ["1", "4"]) {
+    const sourceQuery = new URLSearchParams({ helix: record.sourceIds[0], pearlIndex: "7", lSlot, sourceLSlot });
+    const returned = mountReturn(record, returnTarget, sourceQuery);
+    eq(returned.address, ["#primecube-helix-return", 419, "PC1111:N0419 · [0,5,3]"]);
+    const back = new URL(returned.link.href, "file:///a0/");
+    eq(back.searchParams.toString(), sourceQuery.toString());
+    let restored;
+    const openResidueLink = vm.runInNewContext(`(${openResidueLinkSource.trim()})`, {
+      URLSearchParams, location: back, M: helix, stackSnapshots: [], showPrimeRecord: r => { restored = r; }
+    });
+    ok(openResidueLink(), "the Helix deep link restores the source");
+    eq(restored.sourceIds[0], "PC1111:N0419");
+    const expected = lSlot === sourceLSlot ? "QUELLE BESTÄTIGT" : "TAUSCH ERKANNT";
+    ok(returned.sourceCheck.textContent.endsWith(expected), "Primecube compares the carried slot with the source");
+    ok(helix.n0419SourceCheck(helix.n0419RouteQuery(restored.sourceIds[0], back.searchParams)).endsWith(expected),
+      "the returned Helix record uses the same source comparison");
+  }
+}
+for (const [recordId, pearlIndex, lSlot, sourceLSlot] of [
+  ["PC1111:N0661", "7", "1", "1"],
+  ["PC1111:N0419", "8", "1", "1"],
+  ["PC1111:N0419", "7", "2", "1"],
+  ["PC1111:N0419", "7", "4", ""],
+]) {
+  const query = helix.n0419RouteQuery(recordId, new URLSearchParams({ helix: recordId, pearlIndex, lSlot, sourceLSlot }));
+  eq([...query.keys()], ["helix"]);
+  eq(helix.n0419SourceCheck(query), "");
+}
 console.log(`PASS ${checks}/${checks} · Number View Suite Port`);

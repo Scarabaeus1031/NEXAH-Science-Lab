@@ -55,6 +55,24 @@
     return Object.freeze(records);
   }
 
+  function n0419RouteQuery(recordId, sourceQuery){
+    const query=new URLSearchParams({helix:recordId});
+    if(recordId!=='PC1111:N0419'||sourceQuery?.get('helix')!==recordId)return query;
+    const pearlIndex=sourceQuery.get('pearlIndex'),lSlot=sourceQuery.get('lSlot'),sourceLSlot=sourceQuery.get('sourceLSlot');
+    if(pearlIndex!=='7'||!['1','4'].includes(lSlot)||!['1','4'].includes(sourceLSlot))return query;
+    query.set('pearlIndex',pearlIndex);
+    query.set('lSlot',lSlot);
+    query.set('sourceLSlot',sourceLSlot);
+    return query;
+  }
+
+  function n0419SourceCheck(query){
+    if(!query.has('pearlIndex'))return '';
+    const received=query.get('lSlot'),source=query.get('sourceLSlot');
+    const status=received===source?'QUELLE BESTÄTIGT':'TAUSCH ERKANNT';
+    return `Perle ${query.get('pearlIndex')} · L‑Platz ${received} · Quelle ${source} · ${status}`;
+  }
+
   function sliceFourierBasis(size){
     return Array.from({length:Math.floor(size/2)},(_,index)=>{
       const bin=index+1;
@@ -612,5 +630,5 @@
     });
   }
 
-  return Object.freeze({VERSION,LIMIT,TAU,PHI,EULER_STEP,GOLDEN_ANGLE,FIBONACCI_INDICES,STRAND_MODES,REGISTER_MODES,ZETA_ZERO_ORDINATES,ZETA_LENS_MODES,TRACE_WORDS,RESIDUE_ANGLE_MODES,isPrime,twinRungs,primeResidueRecords,sliceSpectrum,mod7FourierComparison,primeTailRecords,residueAngleMode,buildPrimeResidueGeometry,z37Orbits,zetaZeroRecords,ZETA_CONTACT_LOG_X,zetaMirrorContacts,explicitFormulaPair,comparePrimeRepeat,iharaTriangleTerm,zetaLensMode,traceWordData,phaseSeamData,buildZetaGeometry,phaseStep,degrees,strandMode,registerMode,helixMeasures,bundleStrand,fhBundle,triadBundle,z37Frame,registerGeometry,buildGeometry,modeRecords,inspection,rosslerLiftCycles,rosslerJanusOverlap,rosslerClusterComparison,matchSampleClusters,audit});
+  return Object.freeze({VERSION,LIMIT,TAU,PHI,EULER_STEP,GOLDEN_ANGLE,FIBONACCI_INDICES,STRAND_MODES,REGISTER_MODES,ZETA_ZERO_ORDINATES,ZETA_LENS_MODES,TRACE_WORDS,RESIDUE_ANGLE_MODES,isPrime,twinRungs,primeResidueRecords,n0419RouteQuery,n0419SourceCheck,sliceSpectrum,mod7FourierComparison,primeTailRecords,residueAngleMode,buildPrimeResidueGeometry,z37Orbits,zetaZeroRecords,ZETA_CONTACT_LOG_X,zetaMirrorContacts,explicitFormulaPair,comparePrimeRepeat,iharaTriangleTerm,zetaLensMode,traceWordData,phaseSeamData,buildZetaGeometry,phaseStep,degrees,strandMode,registerMode,helixMeasures,bundleStrand,fhBundle,triadBundle,z37Frame,registerGeometry,buildGeometry,modeRecords,inspection,rosslerLiftCycles,rosslerJanusOverlap,rosslerClusterComparison,matchSampleClusters,audit});
 });
