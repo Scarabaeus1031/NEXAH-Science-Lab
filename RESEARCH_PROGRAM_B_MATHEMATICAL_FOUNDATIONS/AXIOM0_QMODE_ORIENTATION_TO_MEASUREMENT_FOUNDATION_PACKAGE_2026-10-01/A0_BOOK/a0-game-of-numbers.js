@@ -22,6 +22,7 @@
   const lokiControls = $('wheelLokiControls');
   const clockAddressSource = $('wheelClockAddressSource');
   const clockAddressModuli = [24, 408, 432, 360, 390, 57];
+  const clockGateMarks = [0, 204, 343, 390];
   const clockAddressExamples = new Set(['3656', '3565']);
   let lokiBeatStep = null;
   let lokiHold = null;
@@ -46,10 +47,17 @@
       }).join('');
       return `<g data-clock-mod="${modulus}"><circle class="wheel-dial-ring" cx="110" cy="110" r="${radius}"/>${ticks}<circle class="wheel-clock-zero" cx="110" cy="${110 - radius}" r="2.5"/><circle class="wheel-clock-rest" r="4"/></g>`;
     }).join('') + '<text class="wheel-dial-center" x="110" y="110"></text>';
-    clockAddressSource.addEventListener('change', () => {
+    function selectClockAddress() {
       const step = lokiHold?.displayStep ?? lokiBeatStep ?? 0;
       paintClockAddress(step);
       if (lokiPipe) paintLoki19(step);
+    }
+    clockAddressSource.addEventListener('change', selectClockAddress);
+    clockGateMarks.forEach(mark => {
+      $(`wheelClockGate${mark}`).addEventListener('click', () => {
+        clockAddressSource.value = String(mark);
+        selectClockAddress();
+      });
     });
     paintClockAddress(0);
   }
@@ -72,6 +80,15 @@
       const phase = remainder === 0 ? '0' : `${remainder / a}/${modulus / a}`;
       return `<li data-clock-row="${modulus}"><b>Mod ${modulus}</b> <span>${number} = ${Math.floor(number / modulus)} × ${modulus} + ${remainder}</span> <small>Phase ${phase}${modulus === 360 ? ` · ${remainder}°` : ''}</small></li>`;
     }).join('');
+    const gateMarkSelected = !followsStep && clockGateMarks.includes(number);
+    clockGateMarks.forEach(mark => {
+      $(`wheelClockGate${mark}`).setAttribute('aria-pressed', String(gateMarkSelected && number === mark));
+    });
+    const gateReadout = $('wheelClockGateReadout');
+    const gateText = gateMarkSelected
+      ? `Marke ${number}° · Mod 390: Rest ${number % 390} · Mod 360: ${number % 360}° · 390er-Umläufe: ${Math.floor(number / 390)}`
+      : 'Wähle eine Marke für den Vergleich von Mod 390 und Mod 360.';
+    if (gateReadout.textContent !== gateText) gateReadout.textContent = gateText;
     $('wheelClockShared24').textContent = String(number % 24);
     $('wheelClockShared30').textContent = String(number % 30);
     const comparing = clockAddressExamples.has(clockAddressSource.value);

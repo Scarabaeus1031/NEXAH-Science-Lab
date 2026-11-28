@@ -606,6 +606,10 @@ body[data-number-view=qrt20] canvas{min-height:720px;background:radial-gradient(
 #wheelLoki19[data-rest="0"] .wheel-mod19-needle { stroke: #ffda80; }
 #wheelClockAddress { border-color: #685a3d; }
 .wheel-clock-source { display: flex; align-items: center; gap: 8px; }
+#wheelClockGate { margin-top: 12px; padding-top: 10px; border-top: 1px solid #315362; }
+#wheelClockGate h4 { margin: 0 0 6px; }
+#wheelClockGate button[aria-pressed="true"] { border-color: #ffda80; color: #ffda80; }
+#wheelClockGateReadout { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
 #wheelClockAddressTransition, #wheelClockAddressComparison { margin: 8px 0 0; color: #ffda80; }
 [data-clock-mod="57"] .wheel-dial-ring, [data-clock-mod="57"] .wheel-clock-tick { stroke: #ffda80; }
 #wheelClockAddressValues [data-clock-row="57"] { background: #283327; }
