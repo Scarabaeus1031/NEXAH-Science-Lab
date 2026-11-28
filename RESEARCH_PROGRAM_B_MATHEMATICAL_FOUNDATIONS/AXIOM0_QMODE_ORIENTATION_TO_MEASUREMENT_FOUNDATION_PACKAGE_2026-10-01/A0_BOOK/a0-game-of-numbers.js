@@ -316,6 +316,7 @@
   let wheelBeat = 0;
   let wheelBeatTimer = null;
   let wheelClockProbeFrame = null;
+  let wheelClockProbe = null;
   let wheelAudio = null;
   let wheelAudioGain = null;
   let wheelReturnAuditionGain = null;
@@ -1051,11 +1052,15 @@
     const playback = wheelBeatPlayback;
     const position = $('wheelClockProbePosition');
     const result = $('wheelClockProbeResult');
+    wheelClockProbe = { startStep, running: true };
     result.textContent = `Schritt ${startStep} · Audio wird vorbereitet …`;
+    publish();
     await enableWheelBass();
     if (playback !== wheelBeatPlayback || !wheelBeatVisible() || document.hidden) return;
     if (wheelAudio?.state !== 'running') {
+      wheelClockProbe = null;
       result.textContent = 'Audio-Uhr nicht verfügbar.';
+      publish();
       return;
     }
 
@@ -1073,6 +1078,8 @@
       const offset = Math.floor((wheelAudio.currentTime - startTime) / eighthSeconds);
       if (offset >= eighthsPerSevenBar) {
         wheelClockProbeFrame = null;
+        wheelClockProbe = null;
+        publish();
         return;
       }
       if (offset >= 0 && displayed !== offset) {
@@ -1302,8 +1309,16 @@
       : `${meter === '5' ? '5/4' : '2–1–3'} · A auf 1 · B auf 3 · C auf 4`;
   }
 
-  function stopWheelBeat() {
+  function stopWheelBeat(holdProbe = false) {
     const wasSynced = wheelNumberSyncActive();
+    const hadProbe = wheelClockProbe !== null;
+    if (holdProbe === true && hadProbe) {
+      const { startStep } = wheelClockProbe;
+      wheelClockProbe = { startStep, running: false };
+      $('wheelClockProbeResult').textContent = `Pause · Klickprobe ab ${startStep}`;
+    } else {
+      wheelClockProbe = null;
+    }
     stopWheelPlatter();
     wheelBeatPlayback += 1;
     if (wheelClockProbeFrame !== null) {
@@ -1316,7 +1331,7 @@
     wheelAuditionLoop?.button.setAttribute('aria-pressed', 'false');
     if (wheelAuditionLoop?.peakOutput) lockWheelResonanceControls(false);
     wheelAuditionLoop = null;
-    if (wasSynced) publish();
+    if (wasSynced || hadProbe) publish();
     showWheelABCPattern();
     for (const handle of wheelBeatFills.keys()) clearTimeout(handle);
     wheelBeatFills.clear();
@@ -2149,9 +2164,17 @@
     });
     window.addEventListener('pagehide', stopWheelBeat);
   }
-  function publish(ready=false){parent.postMessage({type:'worlds-play-state',kind:'numbers',ready,running:timer!==null,beatSync:wheelNumberSyncActive(),loop,orbit,rule,side,navigationView:parallelActive?'parallel':cathedralActive?'cathedral':view,status:parallelActive?(timer!==null?'Playing':'Paused')+' · PARALLEL · Vergleich '+comparison.tick+' / '+PM.LIMIT:(timer!==null?'Playing':'Paused')+' · '+rule+(rule==='sumlift'?' · '+(session().config.direction==='counter'?'Gegenlauf':'Gleichlauf'):'')+' · n '+session().cursor+' / '+M.limit(rule)},'*')}
+  function publish(ready=false){const running=timer!==null||wheelClockProbe?.running===true;parent.postMessage({type:'worlds-play-state',kind:'numbers',ready,running,audioProbe:wheelClockProbe!==null,beatSync:wheelNumberSyncActive(),loop,orbit,rule,side,navigationView:parallelActive?'parallel':cathedralActive?'cathedral':view,status:parallelActive?(timer!==null?'Playing':'Paused')+' · PARALLEL · Vergleich '+comparison.tick+' / '+PM.LIMIT:(running?'Playing':'Paused')+' · '+rule+(rule==='sumlift'?' · '+(session().config.direction==='counter'?'Gegenlauf':'Gleichlauf'):'')+' · n '+session().cursor+' / '+M.limit(rule)},'*')}
   const inspection=()=>({side,touch,aperture,jointModulus,...(view==='joint'?{jointQrt20View}:{}),...(view==='corridor'?{corridorModulus,corridorWitness,corridorValue:Number(frame().state.a??frame().state.re)}:{}),...(view==='qrt20'?{qrt20QuarterTurn,qrt20CouplingWindow,qrt20Terrace,qrt20TerraceStep:session().cursor,qrt20Tesa,qrt20TesaMode,qrt20TesaTrace,qrt20IotaGateStep,qrt20FoldIndex,qrt20CoreMotion,qrt20BetaExponent,qrt20VpaProfile,qrt20VpaTick,qrt20PascalSeamStep,qrt20TesaValue:String(frame().state.a??frame().state.re??0)}:{}),...(view==='ftr231'?{ftrValue:String(frame().state.a??frame().state.re??0),ftrTick:session().cursor}:{}),...(returnWitness?{returnWitness}:{}),...(view==='trinity'?{trinity:T.settings(trinity)}:{}),...(breathEnabled&&rule==='elevator'&&view==='elevator'?{conDao:{model_id:'NEXAH:CON_DAO_BREATH:V1',tick:session().cursor,clock:'ONE_DISPLAY_TICK_PER_NUMBER_STEP'}}:{})});
-  function pause(){motion=null;if(timer!==null)clearInterval(timer);timer=null;orbit=false;publish();requestDraw()}
+  function pause() {
+    motion = null;
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    orbit = false;
+    if (wheelClockProbe?.running) stopWheelBeat(true);
+    publish();
+    requestDraw();
+  }
   function factorLabel(row){if(row.value==='97 ↔ 78')return'97 prime ↔ 2×3×13';const factors=row.factor_class?.factors||[];return row.factor_class?.classification==='PRIME'?'prime':factors.join('×')||row.factor_class?.classification||'—'}
   function renderQrt20SeamLedger(seam,experiment,golden,grammar,visible){const panel=$('qrt20SeamLedger');if(!panel)return;panel.hidden=!visible;if(!visible)return;const [pathA,pathB]=experiment.paths,base10=experiment.controls.base10,open=experiment.controls.non_closing,step4=golden.states[4],step8=golden.states[8];panel.innerHTML='<header><div><span>LOCK 01–05 · ENGINEERING EXPERIMENT</span><h2>QRT20 Seam Observatory</h2></div><strong>Station '+(seam.step+1)+' / 4 · '+seam.current.role+'</strong></header><p class="qrt20-seam-definition">'+seam.view_operator.definition+'</p><div class="qrt20-ledger-scroll"><table><thead><tr><th>Station</th><th>Dezimal</th><th>QRT20</th><th>Faktor</th><th>Σdigits</th><th>Operator</th><th>Return</th><th>Klasse</th></tr></thead><tbody>'+seam.ledger.map(row=>'<tr class="'+(row.index===seam.step?'is-current ':'')+(row.index===4?'is-comparator':'')+'"><td>'+row.role+'</td><td>'+row.value+'</td><td>'+row.qrt20.address+'</td><td>'+factorLabel(row)+'</td><td>'+row.digit_sum+'</td><td>'+row.operator+'</td><td>'+row.return_status+'</td><td>'+row.classification+'</td></tr>').join('')+'</tbody></table></div><section class="qrt20-path-experiment"><div><span>'+experiment.experiment_id+' · A/B PATH TEST</span><h3>Gleicher Return. Andere Orientierung.</h3><p>Pfad A '+pathA.values.join(' → ')+' und Pfad B '+pathB.values.join(' → ')+' benutzen dieselben Stationen. Beide schließen als Integer und QRT20-Adresse exakt.</p></div><div class="qrt20-path-cards"><article><b>A · '+pathA.display_orientation+'</b><code>'+pathA.path_signature+'</code><em>Fläche '+pathA.signed_display_area+'</em></article><article><b>B · '+pathB.display_orientation+'</b><code>'+pathB.path_signature+'</code><em>Fläche +'+pathB.signed_display_area+'</em></article><article><b>Kontrollen</b><code>Base 10 |A| '+base10[0].absolute_display_area+'</code><em>Open end '+open.values.at(-1)+' · Return '+(open.integer_return?'PASS':'REJECT')+'</em></article></div><p class="qrt20-path-result">RESULT · gleicher Flächenbetrag, umgekehrtes Vorzeichen; Basiswechsel ändert die Metrik; offener Kontrollpfad verwirft Return.</p></section><section class="qrt20-path-experiment"><div><span>11537 · r17 · SHARED STATE</span><h3>Cap / Bottom über zwei D4-Pässe.</h3><p>QRT20 → IOTA → NLK/Grid → Package lesen denselben Zustandsdatensatz. Sie bleiben getrennte Ansichten.</p></div><div class="qrt20-path-cards"><article><b>Quelle · '+golden.source_projection.address+'</b><code>11537 + 20k</code><em>r17 bleibt exakt</em></article><article><b>Pass 1 · '+step4.cap_bottom_side+'</b><code>'+step4.carrier+' · d4-'+step4.d4_phase+'</code><em>Phase return · Orientierung flip</em></article><article><b>Pass 2 · '+step8.cap_bottom_side+'</b><code>'+step8.carrier+' · d4-'+step8.d4_phase+'</code><em>Full view return · Integer offen</em></article></div><p class="qrt20-path-result">GOLDEN PATH · '+golden.golden_path.map(stage=>stage.stage).join(' → ')+'</p></section><section class="qrt20-path-experiment"><div><span>EXP-GOW2-CARRIER-1031-01 · CARRIER GRAMMAR</span><h3>1031 · ein Integer, fünf kontrollierte Lesarten.</h3><p>Decimal, Binary, Primindex, QRT20 und QRT60 decodieren denselben Träger. 17.3 bleibt ein markierter View-Cut.</p></div><div class="qrt20-path-cards"><article><b>Carrier · 1031</b><code>'+grammar.readings.binary+'</code><em>'+grammar.readings.prime.label+' · '+grammar.readings.prime.previous+' | 1031 | '+grammar.readings.prime.next+'</em></article><article><b>QRT20 · '+grammar.readings.qrt20.address+'</b><code>20×51+11 = '+grammar.readings.qrt20.decoded+'</code><em>exact decode</em></article><article><b>QRT60 · '+grammar.readings.qrt60.address+'</b><code>60×17+11 = '+grammar.readings.qrt60.decoded+'</code><em>index '+grammar.readings.prime_index_qrt20.address+' · 17.3 VIEW</em></article></div><p class="qrt20-path-result">CARRIER PATH · '+grammar.golden_path.join(' → ')+'</p></section><p class="qrt20-seam-boundary">20 → 34 → 41 → 20 · Δ +14 / +7 / −21 · closure 0. 11537 bleibt auf der r17-Schiene; Step 4 schließt die D4-Phase und kippt Cap zu Bottom, Step 8 schließt nur den View-State. Der Integer läuft weiter. Keine neue Identität, Zahlenrelation oder Publikationsfreigabe.</p>'}
   function syncQrt20Controls(){const controls=$('numberQrt20Controls'),visible=!parallelActive&&!cathedralActive&&view==='qrt20';if(!controls)return;controls.hidden=!visible;if(!visible){renderQrt20SeamLedger(null,null,null,null,false);return}const value=frame().state.a??frame().state.re??0,projection=M.qrt20Projection(value),tesa=M.tesaIotaGate(value,qrt20TesaMode,qrt20IotaGateStep,qrt20FoldIndex),core=M.qrt20CoreMotionComparator(value,qrt20IotaGateStep),beta=M.lbBetaSplitComparator(qrt20BetaExponent),vpa=M.vPaPyramidCoupling(qrt20VpaProfile,qrt20VpaTick),pascalSeam=M.pascalQrt20Seam(qrt20PascalSeamStep),pathExperiment=M.seamPathExperiment(),golden=M.qrt20D4GoldenPath(11537),grammar=M.carrier1031Grammar();$('qrt20QuarterTurn').setAttribute('aria-pressed',String(qrt20QuarterTurn));$('qrt20CouplingWindow').setAttribute('aria-pressed',String(qrt20CouplingWindow));$('qrt20Terrace').setAttribute('aria-pressed',String(qrt20Terrace));$('qrt20Tesa').setAttribute('aria-pressed',String(qrt20Tesa));$('qrt20TesaMode').textContent='Mode · '+qrt20TesaMode.replace('x','×');$('qrt20TesaTrace').setAttribute('aria-pressed',String(qrt20TesaTrace));$('qrt20IotaGate').textContent='IOTA Gate · '+qrt20IotaGateStep+'/4 · '+tesa.gate.state;$('qrt20FoldBank').textContent='Winkelbank · '+tesa.fold_bank.label;$('qrt20CoreMotion').setAttribute('aria-pressed',String(qrt20CoreMotion));$('qrt20CoreMotion').textContent='Core Motion Test · '+(qrt20CoreMotion?'ON':'OFF');$('qrt20BetaStep').textContent='LB ↔ ßl · k '+(qrt20BetaExponent<0?'−'+Math.abs(qrt20BetaExponent):'+'+qrt20BetaExponent);$('qrt20VpaProfile').textContent='V/PA · '+vpa.label;$('qrt20VpaStep').textContent='V/PA STEP · '+qrt20VpaTick+'/'+vpa.period+' · '+vpa.v_gate.state;$('qrt20PascalSeam').textContent='Seam Demo · Next · '+pascalSeam.current.value+' · '+(qrt20PascalSeamStep+1)+'/4';$('qrt20Status').textContent=projection.address+' · A'+tesa.address_label+' · '+tesa.selected.zone+' · 4774 '+tesa.seam_4774.directed_halves.join('|')+' · GATE '+tesa.gate.state+' · '+tesa.fold_bank.label+(qrt20CoreMotion?' · CORE '+core.master_degrees+'°/'+core.counter_degrees+'°':'')+' · ß '+beta.current.value+'↔'+beta.mirror.value+' · V/PA '+vpa.phase+'/'+vpa.period+' '+vpa.shadow_triangle_3plus2.contact+' · SEAM '+pascalSeam.current.value+' '+pascalSeam.current.qrt20.address+' · RETURN '+pascalSeam.current.return_status+' · A/B '+(pathExperiment.result.opposite_orientation?'ORIENTATION FLIP':'HOLD')+' · r17 D4 '+(golden.result.step8_full_view_return?'BOUND':'OPEN');renderQrt20SeamLedger(pascalSeam,pathExperiment,golden,grammar,true)}
@@ -2194,7 +2217,17 @@
         String(fold.crownTick).padStart(2, '0') + '/19' + (fold.foldReturn ? ' · VIEW RETURN' : '') + primeMarker;
     }$('numberExact').textContent=JSON.stringify({state:f.state,config:s.config,identity:f.identity,display:M.contract(rule,view,inspection(),session().config),side,touch,aperture,contact_binding:'OPEN: Vendissimal X / signal / sign / signet not reconstructed'},null,2);$('numberScrub').max=String(s.frames.length-1);$('numberScrub').value=String(s.cursor);$('numberReceipt').textContent='';dirty=true;requestDraw();publish()}
   function advance(){if(parallelActive){if(comparison.tick>=PM.LIMIT){if(loop)comparison=PM.reset(comparison);else pause();}else comparison=PM.step(comparison);readout();return;}returnWitness=null;returnStatus='Vorlauf · Rückweg erneut prüfen';touch=null;$('numberTouchStatus').textContent='';const s=session();if(s.cursor>=M.limit(rule)){if(loop)sessions[rule]=M.at(s,0);else pause();}else {sessions[rule]=M.step(s);if(rule==='elevator'&&view==='elevator'&&timer!==null&&!reduced)motion={from:Number(s.frames[s.cursor].state.lift),to:Number(frame().state.lift),start:null,blend:0};}readout()}
-  function play(){if(timer!==null){pause();return}if(document.hidden)return;timer=setInterval(advance,parallelActive?delay:['mixer','wheels'].includes(rule)?Math.max(20,Math.round(delay/17.5)):rule==='returnbridge'?Math.max(60,Math.round(delay/3.5)):rule==='pq'?Math.round(delay*5/7):delay);publish()}
+  function play(){
+    if (timer !== null || wheelClockProbe?.running) {
+      pause();
+      return;
+    }
+    if (document.hidden) return;
+    if (wheelClockProbe && wheelBeatVisible()) {
+      playWheelClockProbe(wheelClockProbe.startStep);
+      return;
+    }
+    timer=setInterval(advance,parallelActive?delay:['mixer','wheels'].includes(rule)?Math.max(20,Math.round(delay/17.5)):rule==='returnbridge'?Math.max(60,Math.round(delay/3.5)):rule==='pq'?Math.round(delay*5/7):delay);publish()}
   function command(action,value){
     if(action==='wheel-meter' && value==='7/8'){
       wheelBeatABCMeter.value=value;
@@ -2224,6 +2257,7 @@
     }
     if(action==='hello'){publish(true);return}
     if (wheelNumberSyncActive() && ['play', 'step', 'reset'].includes(action)) return;
+    if (wheelClockProbe && ['step', 'reset'].includes(action)) return;
     if(action==='play')play();
     if(action==='pause')pause();
     if(['capture-return','inverse-step','source-return'].includes(action)&&!parallelActive&&['sevenword','sumlift'].includes(rule)){pause();touch=null;returnWitness=null;const s=session(),key=JSON.stringify(s.config);if(action==='capture-return'){returnAnchors.set(key,{cursor:s.cursor,frame:JSON.parse(JSON.stringify(s.frames[s.cursor]))});returnStatus='SOURCE ERFASST · n '+s.cursor+' · '+s.frames[s.cursor].fingerprint;}else{const anchor=returnAnchors.get(key);const target=action==='inverse-step'?s.cursor-1:anchor?.cursor;if(action==='inverse-step'&&s.cursor===0)returnStatus='HOLD · Seed erreicht; kein Vorgänger im deklarierten Lauf';else if(action==='source-return'&&!anchor)returnStatus='HOLD · zuerst Source-Anker erfassen';else if(action==='source-return'&&JSON.stringify(anchor.frame)!==JSON.stringify(s.frames[target]))returnStatus='REJECT · Source-Anker stimmt nicht mehr';else{const result=M.returnTo(s,target);returnStatus=JSON.stringify(result,null,2);if(result.status==='EXACT'){returnWitness=result;sessions[rule]=M.at(s,target);}}}readout();return;}
@@ -2510,7 +2544,7 @@
     ctx.globalAlpha=1;ctx.shadowBlur=0;const origin=project([0,0,0]);ctx.strokeStyle='#bceaf0';ctx.lineWidth=1;ctx.beginPath();ctx.arc(origin.x,origin.y,3,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#8daeba';ctx.font='10px ui-monospace,monospace';ctx.fillText('n '+first+' — '+s.cursor+'  /  '+(view==='tower'?'SEQUENCE HEIGHT':'VIEW ONLY'),20,h-20);
   }
   function animate(now){raf=null;if(document.hidden)return;if(motion){motion.start??=now;const u=Math.max(0,Math.min(1,(now-motion.start)/Math.min(600,delay*.85)));motion.blend=u*u*(3-2*u);dirty=true;if(u>=1)motion=null;}if(orbit&&!reduced){camera.yaw+=Math.min(50,Math.max(0,now-last))*.00016;dirty=true}last=now;if(dirty){dirty=false;draw()}if((orbit&&!reduced)||motion)requestDraw()}
-  function requestDraw(){if(!wheelBeatVisible()&&(wheelAuditionLoop||wheelBeatTimer!==null||wheelBeatFills.size||wheelBassSources.size||wheelBeatMeters.size))stopWheelBeat();syncQrt20Controls();renderJointQrt20Audit();dirty=true;if(raf===null&&!document.hidden)raf=requestAnimationFrame(animate)}
+  function requestDraw(){if(!wheelBeatVisible()&&(wheelClockProbe||wheelAuditionLoop||wheelBeatTimer!==null||wheelBeatFills.size||wheelBassSources.size||wheelBeatMeters.size))stopWheelBeat();syncQrt20Controls();renderJointQrt20Audit();dirty=true;if(raf===null&&!document.hidden)raf=requestAnimationFrame(animate)}
   canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;camera.yaw+=(e.clientX-drag.x)*.008;camera.pitch=Math.max(-1.25,Math.min(1.25,camera.pitch+(e.clientY-drag.y)*.008));drag={...drag,x:e.clientX,y:e.clientY,moved:drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>7};requestDraw()});canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&view==='rails'){const r=canvas.getBoundingClientRect();if(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<34)command('touch')}drag=null});canvas.addEventListener('pointercancel',()=>{drag=null});
   canvas.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='rails'){e.preventDefault();command('touch');return}if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')camera.yaw-=.12;if(e.key==='ArrowRight')camera.yaw+=.12;if(e.key==='ArrowUp')camera.pitch=Math.min(1.25,camera.pitch+.1);if(e.key==='ArrowDown')camera.pitch=Math.max(-1.25,camera.pitch-.1);if(['+','='].includes(e.key))camera.zoom=Math.min(2.5,camera.zoom*1.1);if(e.key==='-')camera.zoom=Math.max(.5,camera.zoom/1.1);requestDraw()});
   $('numberScrub').oninput=()=>{if(parallelActive){pause();comparison=PM.at(comparison,Number($('numberScrub').value));readout();return;}pause();returnWitness=null;returnStatus='Gespeicherter Cursor bewegt · kein inverser Operator';touch=null;$('numberTouchStatus').textContent='';sessions[rule]=M.at(session(),Number($('numberScrub').value));readout()};

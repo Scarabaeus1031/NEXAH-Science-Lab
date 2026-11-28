@@ -224,6 +224,7 @@ for (const [step, beat, cycle] of [[33, 6, 0], [90, 7, 0], [166, 6, 1]]) {
 
 async function verifyWheelAudioClock() {
   const onsets = [];
+  let cancelled = 0;
   const param = { setValueAtTime() {}, cancelScheduledValues() {}, exponentialRampToValueAtTime() {} };
   let audio;
   box.AudioContext = class {
@@ -236,13 +237,16 @@ async function verifyWheelAudioClock() {
     createGain() { return { gain: param, connect(node) { return node; } }; }
     createBuffer(_channels, count) { return { getChannelData: () => new Float32Array(count) }; }
     createBiquadFilter() { return { frequency: {}, connect(node) { return node; } }; }
-    createBufferSource() { return { start(time) { onsets.push(time); }, stop() {}, connect(node) { return node; } }; }
+    createBufferSource() { return { start(time) { onsets.push(time); }, stop(time) { if (time === undefined) cancelled++; }, connect(node) { return node; } }; }
   };
 
   command('rule', 'wheels');
   command('view', 'wheels');
   nodes.wheelBeatABCMeter.value = '7/8';
-  for (const [step, beat, cycle] of [[33, 6, 0], [90, 7, 0], [166, 6, 1]]) {
+  let piAngle;
+  box.A0PiOvalSampler = { mount: () => ({ setPhase(angle) { piAngle = angle % 360; } }) };
+  command('pi-breath');
+  for (const [step, beat, cycle, angle] of [[33, 6, 0, 150], [90, 7, 0, 180], [166, 6, 1, 330]]) {
     onsets.length = 0;
     await nodes['wheelClockProbe' + step].events.click();
     const first = onsets[0];
@@ -259,7 +263,26 @@ async function verifyWheelAudioClock() {
     draw();
     ok(nodes.wheelClockProbePosition.dataset.step === String(step + 2) && ui.snapshot().cursor === step + 2,
       'first frame after a missed tick catches up to the audio clock');
-    audio.currentTime = first + 1.76;
+    const heldPosition = nodes.wheelClockProbePosition.textContent;
+    const heldAngle = piAngle;
+    const beforePause = cancelled;
+    command('play');
+    audio.currentTime = first + 2;
+    draw();
+    ok(cancelled - beforePause === 7 && timers.size === 0 &&
+      ui.snapshot().cursor === step + 2 && nodes.wheelClockProbePosition.textContent === heldPosition &&
+      heldPosition.includes('Rückadresse ' + (step + 2)) && piAngle === heldAngle,
+      'transport pause cancels scheduled clicks and holds frame, π phase and return at ' + step);
+    onsets.length = 0;
+    command('play');
+    await new Promise(resolve => setImmediate(resolve));
+    ok(onsets.length === 7, 'transport restart schedules one fresh seven-click probe at ' + step);
+    audio.currentTime = onsets[0] + 0.01;
+    draw();
+    ok(ui.snapshot().cursor === step && piAngle === angle &&
+      nodes.wheelClockProbePosition.textContent.includes('Rückadresse ' + step),
+      'transport restart restores the start frame, π phase and return address at ' + step);
+    audio.currentTime = onsets[0] + 1.76;
     draw();
   }
 }
