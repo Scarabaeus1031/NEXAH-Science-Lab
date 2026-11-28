@@ -222,4 +222,51 @@ for (const [step, beat, cycle] of [[33, 6, 0], [90, 7, 0], [166, 6, 1]]) {
   }
 }
 
-console.log(JSON.stringify({status:'PASS',checks,scope:'exact source recurrences, finite display contracts, saved replay, real number controller/render commands in simulated DOM; browser pixel/Human acceptance NOT PERFORMED'},null,2));
+async function verifyWheelAudioClock() {
+  const onsets = [];
+  const param = { setValueAtTime() {}, cancelScheduledValues() {}, exponentialRampToValueAtTime() {} };
+  let audio;
+  box.AudioContext = class {
+    constructor() {
+      audio = this;
+      this.currentTime = 10;
+      this.sampleRate = 48000;
+    }
+    async resume() { this.state = 'running'; }
+    createGain() { return { gain: param, connect(node) { return node; } }; }
+    createBuffer(_channels, count) { return { getChannelData: () => new Float32Array(count) }; }
+    createBiquadFilter() { return { frequency: {}, connect(node) { return node; } }; }
+    createBufferSource() { return { start(time) { onsets.push(time); }, stop() {}, connect(node) { return node; } }; }
+  };
+
+  command('rule', 'wheels');
+  command('view', 'wheels');
+  nodes.wheelBeatABCMeter.value = '7/8';
+  for (const [step, beat, cycle] of [[33, 6, 0], [90, 7, 0], [166, 6, 1]]) {
+    onsets.length = 0;
+    await nodes['wheelClockProbe' + step].events.click();
+    const first = onsets[0];
+    ok(onsets.length === 7 && onsets.every((time, offset) => Math.abs(time - first - offset * 0.25) < 1e-9),
+      'seven Web Audio clicks spaced by a quarter second from ' + step);
+    draw();
+    ok(nodes.wheelClockProbeResult.textContent.includes('vorbereitet'), 'frame waits for the scheduled audio onset');
+    audio.currentTime = first + 0.01;
+    draw();
+    ok(nodes.wheelClockProbeResult.textContent.includes(`Rest 14 · Achtel ${beat}/7 · Umlauf ${cycle} · Rückadresse ${step}`) &&
+      ui.snapshot().cursor === step, 'audio onset, number frame and CRT address agree at ' + step);
+    ok(nodes.wheelMuXOnStep.value === String(step), 'audio start synchronizes the U/O comparison address');
+    audio.currentTime = first + 0.51;
+    draw();
+    ok(nodes.wheelClockProbePosition.dataset.step === String(step + 2) && ui.snapshot().cursor === step + 2,
+      'first frame after a missed tick catches up to the audio clock');
+    audio.currentTime = first + 1.76;
+    draw();
+  }
+}
+
+verifyWheelAudioClock().then(() => {
+  console.log(JSON.stringify({status:'PASS',checks,scope:'exact source recurrences, finite display contracts, saved replay, real number controller/render commands in simulated DOM; browser pixel/Human acceptance NOT PERFORMED'},null,2));
+}).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

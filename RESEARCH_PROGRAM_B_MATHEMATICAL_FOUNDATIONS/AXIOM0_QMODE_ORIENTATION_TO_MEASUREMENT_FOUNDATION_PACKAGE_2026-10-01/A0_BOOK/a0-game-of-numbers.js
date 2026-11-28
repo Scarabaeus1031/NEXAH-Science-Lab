@@ -315,6 +315,7 @@
   while (sharedBeatReturn % beatRings[1].period !== 0) sharedBeatReturn += beatRings[0].period;
   let wheelBeat = 0;
   let wheelBeatTimer = null;
+  let wheelClockProbeFrame = null;
   let wheelAudio = null;
   let wheelAudioGain = null;
   let wheelReturnAuditionGain = null;
@@ -1044,6 +1045,61 @@
       `${side} → X · √5 · Schritt ${returned} · Rest ${residue} · Achtel ${beat + 1}/7 · Umlauf ${cycle} · Kennung ${carriedSide ?? 'fehlt'} · ${returnLabel}`;
   }
 
+  async function playWheelClockProbe(startStep) {
+    stopWheelBeat();
+    pause();
+    const playback = wheelBeatPlayback;
+    const position = $('wheelClockProbePosition');
+    const result = $('wheelClockProbeResult');
+    result.textContent = `Schritt ${startStep} · Audio wird vorbereitet …`;
+    await enableWheelBass();
+    if (playback !== wheelBeatPlayback || !wheelBeatVisible() || document.hidden) return;
+    if (wheelAudio?.state !== 'running') {
+      result.textContent = 'Audio-Uhr nicht verfügbar.';
+      return;
+    }
+
+    const eighthSeconds = wheelTickMs * ticksPerEighth / 1000;
+    const startTime = wheelAudio.currentTime + 0.08;
+    const accents = ['A', '', 'B', '', 'C', '', ''];
+    wheelAudioGain.gain.setValueAtTime(0.45, startTime);
+    for (let offset = 0; offset < eighthsPerSevenBar; offset += 1) {
+      const beat = (startStep + offset) % eighthsPerSevenBar;
+      playWheelHat(startTime + offset * eighthSeconds, beat === 0 ? 0.1 : accents[beat] ? 0.075 : 0.035);
+    }
+
+    let displayed = -1;
+    function drawProbe() {
+      const offset = Math.floor((wheelAudio.currentTime - startTime) / eighthSeconds);
+      if (offset >= eighthsPerSevenBar) {
+        wheelClockProbeFrame = null;
+        return;
+      }
+      if (offset >= 0 && displayed !== offset) {
+        const step = startStep + offset;
+        const { residue, beat, cycle, returned } = wheelClockProbeAddress(step);
+        const accent = accents[beat];
+        const address = `Schritt ${step} · Rest ${residue} · Achtel ${beat + 1}/7 · Umlauf ${cycle} · Rückadresse ${returned}`;
+        const click = `Klick ${accent || 'unbetont'}`;
+        position.textContent = `${address} · ${click}`;
+        position.dataset.step = String(step);
+        if (displayed === -1) {
+          $('wheelMuXOnStep').value = String(startStep);
+          renderWheelMuXOn();
+          result.textContent = offset === 0
+            ? `Start · ${address} · ${click}`
+            : `Klick bei Schritt ${startStep} geplant · erster Bildframe bei Schritt ${step}.`;
+        }
+        displayed = offset;
+        syncWheelNumberStep(step);
+        showWheelBackloopTick(step * ticksPerEighth);
+        showWheelTransportStep(step);
+      }
+      wheelClockProbeFrame = requestAnimationFrame(drawProbe);
+    }
+    wheelClockProbeFrame = requestAnimationFrame(drawProbe);
+  }
+
   function resetWheelMod19Return() {
     const status = $('wheelMod19ReturnStatus');
     status.dataset.return = 'false';
@@ -1250,6 +1306,10 @@
     const wasSynced = wheelNumberSyncActive();
     stopWheelPlatter();
     wheelBeatPlayback += 1;
+    if (wheelClockProbeFrame !== null) {
+      cancelAnimationFrame(wheelClockProbeFrame);
+      wheelClockProbeFrame = null;
+    }
     clearInterval(wheelBeatTimer);
     wheelBeatTimer = null;
     armedBackloopReturn = 0;
@@ -1834,6 +1894,9 @@
       refreshNumberSync();
     });
     $('wheelMod19CompareJump').addEventListener('click', () => jumpToMod19Comparison(allReturnEighths));
+    for (const step of [33, 90, 166]) {
+      $('wheelClockProbe' + step).addEventListener('click', () => playWheelClockProbe(step));
+    }
     $('wheelMuXOnSource').addEventListener('change', renderWheelMuXOn);
     $('wheelMuXOnStep').addEventListener('change', renderWheelMuXOn);
     $('wheelMuXOnKeepSide').addEventListener('change', renderWheelMuXOn);
