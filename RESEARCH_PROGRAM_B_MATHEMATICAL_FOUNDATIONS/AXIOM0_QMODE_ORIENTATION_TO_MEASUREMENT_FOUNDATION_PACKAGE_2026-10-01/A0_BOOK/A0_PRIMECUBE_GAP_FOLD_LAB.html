@@ -242,6 +242,7 @@
         <output data-nvp-n0419-source-check aria-live="polite"></output>
         <a data-nvp-helix-link hidden>Record in der Helix öffnen →</a>
         <a href="#primecube-helix-pair">419 und 661 vergleichen ↓</a>
+        <a href="#primecube-xz-source-countercheck">Quell‑ID und L‑Platz vergleichen ↓</a>
       </section>
     </aside></div>
     <section class="pc-helix-pair" id="primecube-helix-pair" aria-labelledby="primecubeHelixPairTitle" data-nvp-helix-pair>
@@ -272,6 +273,28 @@
           </tbody>
         </table>
         <p>Für die n‑Band-Lesart wird 429 durch 1000 geteilt. Beide Pfade addieren insgesamt 370 zur Startzahl.</p>
+      </section>
+      <section class="pc-helix-bridge" id="primecube-xz-source-countercheck" aria-labelledby="primecubeXzSourceTitle" data-nvp-xz-source-check>
+        <h4 id="primecubeXzSourceTitle">N0397 ↔ N0419 am selben X–Z-Punkt</h4>
+        <p>Lokale Gegenprobe zum Rücklauf mit Perlenindex 7. Beide Records liegen im X–Z-Schnitt bei <code>(0, 3)</code>. Ihre Y-Koordinaten unterscheiden sich.</p>
+        <div class="nvp-role-row">
+          <label>Quellrecord <select data-xz-source><option value="397">N0397</option><option value="419">N0419</option></select></label>
+          <label>L-Platz der Quelle <select data-xz-slot><option>1</option><option>4</option></select></label>
+        </div>
+        <div class="nvp-role-row" role="group" aria-label="Rücklaufvarianten">
+          <button type="button" data-xz-trial="control" aria-pressed="true">Kontrollrücklauf</button>
+          <button type="button" data-xz-trial="id" aria-pressed="false">Quell-ID tauschen</button>
+          <button type="button" data-xz-trial="slot" aria-pressed="false">L-Platz tauschen</button>
+        </div>
+        <table class="pc-helix-pair-table" aria-label="Quelle und Rücklauf am selben X–Z-Punkt">
+          <thead><tr><th scope="col">Datensatz</th><th scope="col">ID</th><th scope="col">(x, y, z)</th><th scope="col">L-Platz</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Quelle</th><td data-xz-source-id></td><td data-xz-source-address></td><td data-xz-source-slot></td></tr>
+            <tr><th scope="row">Rücklauf</th><td data-xz-return-id></td><td data-xz-return-address></td><td data-xz-return-slot></td></tr>
+          </tbody>
+        </table>
+        <p><output data-xz-verdict></output></p>
+        <p>Die gemeinsame K-Regel bleibt offen.</p>
       </section>
       <details class="pc-helix-bridge" id="primecube-8888-comparison">
         <summary>8888 · P-Brücke</summary>
@@ -1165,7 +1188,7 @@
 <script src="a0-primecube-sz-chirality.js?rev=20261124-r2"></script>
 <script src="a0-primecube-reviewer-packet.js?rev=20261122-r1"></script>
 <script src="a0-helix-view-adapter.js?rev=zeta-contact-wheel-n0419-r1"></script>
-<script src="a0-number-view-suite-port.js?rev=helix-pair-comparison-n0419-r1"></script>
+<script src="a0-number-view-suite-port.js?rev=xz-source-countercheck-r1"></script>
 <script src="a0-primecube-expj-tube-cube.js?rev=20261124-r1"></script>
 <script src="a0-primecube-loki-chassis.js?rev=20261122-r1"></script>
 <script src="assets/a0-flame-mandelbrot-formation-v1.js?rev=1"></script>

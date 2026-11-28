@@ -169,6 +169,36 @@
     }
   }
 
+  function mountXzSourceCheck(panel) {
+    const sourceNumber = panel.querySelector("[data-xz-source]");
+    const sourceSlot = panel.querySelector("[data-xz-slot]");
+    const buttons = panel.querySelectorAll("[data-xz-trial]");
+    const verdict = panel.querySelector("[data-xz-verdict]");
+
+    function render(trial) {
+      const source = primeAddress(sourceNumber.value);
+      const returned = trial === "id" ? primeAddress(source.n === 397 ? 419 : 397) : source;
+      const slot = sourceSlot.value;
+      const returnedSlot = trial === "slot" ? (slot === "1" ? "4" : "1") : slot;
+
+      panel.querySelector("[data-xz-source-id]").textContent = source.returnId;
+      panel.querySelector("[data-xz-source-address]").textContent = source.address;
+      panel.querySelector("[data-xz-source-slot]").textContent = slot;
+      panel.querySelector("[data-xz-return-id]").textContent = returned.returnId;
+      panel.querySelector("[data-xz-return-address]").textContent = returned.address;
+      panel.querySelector("[data-xz-return-slot]").textContent = returnedSlot;
+      const idResult = returned.returnId === source.returnId ? "Quell-ID stimmt überein" : "Quell-ID-Tausch erkannt";
+      const slotResult = returnedSlot === slot ? "L-Platz stimmt überein" : "L-Platz-Tausch erkannt";
+      verdict.textContent = `${idResult} · ${slotResult}`;
+      buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.xzTrial === trial)));
+    }
+
+    sourceNumber.addEventListener("change", () => render("control"));
+    sourceSlot.addEventListener("change", () => render("control"));
+    buttons.forEach(button => button.addEventListener("click", () => render(button.dataset.xzTrial)));
+    render("control");
+  }
+
   function mount(host) {
     let roleKey = host.dataset.defaultRole || "PRIME_CORE";
     let stageIndex = 0;
@@ -188,6 +218,8 @@
     if (pairPanel && helixRecords) {
       renderHelixPair(pairPanel, [helixRecords.get(419), helixRecords.get(661)]);
     }
+    const xzSourceCheck = host.querySelector("[data-nvp-xz-source-check]");
+    if (xzSourceCheck) mountXzSourceCheck(xzSourceCheck);
     const sourceQuery = helixRecords && root.location?.hash === "#primecube-helix-return"
       ? new URLSearchParams(root.location.search)
       : null;
