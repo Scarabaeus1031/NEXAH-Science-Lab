@@ -2121,6 +2121,10 @@
     $('wheelReturnCompareA').addEventListener('click', () => toggleWheelLoop(sevenBeatLoop, [allReturnEighths]));
     $('wheelReturnCompareB').addEventListener('click', () => toggleWheelLoop(sevenBeatLoop, [allReturnEighths + 1]));
     $('wheelReturnComparePair').addEventListener('click', () => toggleWheelLoop(sevenBeatLoop, [allReturnEighths, allReturnEighths + 1]));
+    $('wheelReturnCompareStop').addEventListener('click', () => {
+      stopWheelBeat();
+      $('wheelReturnAuditionStatus').textContent = 'Wiedergabe gestoppt.';
+    });
     for (const [id, beat] of [
       ['wheelBeatReset', 0],
       ['wheelBeatHalfPreview', sharedBeatReturn / 2 - 1],

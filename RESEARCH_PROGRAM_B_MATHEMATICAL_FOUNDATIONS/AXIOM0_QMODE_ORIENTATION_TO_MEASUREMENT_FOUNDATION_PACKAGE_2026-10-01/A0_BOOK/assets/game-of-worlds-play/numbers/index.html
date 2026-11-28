@@ -95,7 +95,7 @@
       </fieldset>
       <output id="wheelMixStatus" role="status">Mix bereit.</output>
     </div>
-    <p>Ein Wechsel startet die Runde neu. Zwei 70er-Raster zeigen die 140 Sechzehntel bis zur Wiederholung nach 17,5 s.</p>
+    <p>Der Mix wiederholt sich alle 17,5 s. Ein Wechsel des Versatzes startet die Runde neu. Mit „Mix stoppen“ beendest du die Wiedergabe.</p>
     <div class="wheel-beat-row" aria-label="Spuren im Raster">
       <span class="wheel-mix-seven">7/8 · 808</span>
       <span class="wheel-mix-five">5/4 · Snare</span>
@@ -339,11 +339,12 @@
             <output id="wheelReturnAuditionStatus" aria-live="polite"></output>
           </div>
           <div class="wheel-beat-row" role="group" aria-label="A/B-Hörvergleich am gemeinsamen Return">
-            <button id="wheelReturnComparePair" type="button">A → B · 1260 und 1261 hören</button>
+            <button id="wheelReturnComparePair" type="button" aria-describedby="wheelReturnCompareHelp">A → B · 1260 und 1261 hören</button>
             <button id="wheelReturnCompareA" type="button">A · bei 1260</button>
             <button id="wheelReturnCompareB" type="button">B · bei 1261</button>
+            <button id="wheelReturnCompareStop" type="button">Hörvergleich stoppen</button>
           </div>
-          <small>Start bei 1259 · A auf Tick 0, B ein Achtel später auf Tick 96 · gleiche drei Klänge, gleicher Pegel. Der Groove läuft weiter.</small>
+          <small id="wheelReturnCompareHelp">Gleiche drei Klänge und gleicher Pegel. Der A/B-Knopf spielt A bei 1260 und B ein Achtel später bei 1261 je einmal. Der 7/8-Groove läuft bis zum Stopp weiter.</small>
         </section>
       </section>
     </div>
@@ -362,6 +363,7 @@
   </div>
   <details id="wheelResonance" class="wheel-playback-details">
     <summary>5/4-Resonanz · Hörproben bei 48 und 96 Hz</summary>
+    <p>Die Resonanzproben laufen einmal durch. Zwei Takte dauern 5 s, acht Takte 20 s. Die Spitze erscheint nach dem letzten Takt.</p>
     <div class="wheel-beat-row" role="group" aria-label="Direktvergleich bei 0,4 pro Sekunde">
       <button id="wheelResonancePreset3" type="button" aria-pressed="false">3 Hz</button>
       <button id="wheelResonancePreset6" type="button" aria-pressed="false">6 Hz</button>
@@ -397,7 +399,8 @@
       <button id="wheelResonanceListenDry" type="button" aria-pressed="false">Ohne Feedback</button>
       <button id="wheelResonanceListenFeedback" type="button" aria-pressed="false">Mit Feedback</button>
     </div>
-    <small>8 Takte ab Stille · alternierend +20 ms · Delay 250 ms, Rückkopplung 92 %, Effektanteil 5 %.</small>
+    <small>Für die Tabelle „Ohne Feedback“ und „Mit Feedback“ einzeln starten und je acht Takte abwarten. Die Nachklangwerte folgen 1 und 3 s nach dem letzten Resonanzimpuls.</small>
+    <small>Alternierend +20 ms · Delay 250 ms, Rückkopplung 92 %, Effektanteil 5 %.</small>
     <table class="wheel-tail-results" aria-label="Resonanzpegel relativ zu einem Einzelimpuls">
       <thead><tr><th scope="col">Resonanz</th><th scope="col">Spitze im Groove</th><th scope="col">Nach 1 s</th><th scope="col">Nach 3 s</th></tr></thead>
       <tbody>
@@ -489,5 +492,5 @@
   </form>
   <form method="dialog"><button id="wheelBlindClose">Schließen</button></form>
 </dialog></main>
-<script src="../../../../../../../../10%20NEXAH%20CORE/NEXAH/APPLICATIONS/game4life_plus1/cylinder-engine.js"></script><script src="../../../../../../../../10%20NEXAH%20CORE/NEXAH/APPLICATIONS/game4life_plus1/three-domain-transition-test/domain-engine.js"></script><script src="../../../a0-numbermagick-number-lens.js"></script><script src="../../../a0-family-spatial-navigation.js"></script><script src="../../../a0-game-of-worlds-model.js"></script><script src="../../../a0-trinity-lens.js"></script><script src="../../../a0-game-of-numbers-model.js?v=20261101-carrier-1031-r1"></script><script src="../../../assets/a0-blue-body-dodeca-countershot-v1.js"></script><script src="../../../a0-layered-pentagon-scene.js"></script><script src="../../../assets/vendor/a0-model-viewer-classic.js"></script><script src="../../../a0-cathedral-parts.js"></script><script src="../../../a0-cathedral-world-projection.js"></script><script src="../../../a0-cathedral-world-view.js"></script><script src="../../../a0-number-parallel-model.js?v=20261031-qrt20-r1"></script><script src="../../../a0-number-parallel-view.js"></script><script src="../../../../../../SCIENCE_LAB/CASE_STUDIES/NEXAH_CON_DAO_JANUS_BREATH_SEQUENCER_2026-10-06/breath-model.js"></script><script src="../../a0-con-dao-breath-browser-adapter-v1.js"></script><script src="../../../a0-con-dao-phase.js"></script><script src="../../../a0-prime-address-countershot.js"></script><script src="../../../a0-loki-tessarec-pipe.js?v=20261126-clock-57"></script><script src="../../../a0-helix-view-adapter.js?rev=zeta-contact-wheel"></script><script src="../../../a0-platinum-iridium-pi-oval-sampler.js"></script><script src="../../../a0-game-of-numbers.js?v=xix-probe-transport"></script><script src="../../../a0-angle-sequence.js?v=1"></script>
+<script src="../../../../../../../../10%20NEXAH%20CORE/NEXAH/APPLICATIONS/game4life_plus1/cylinder-engine.js"></script><script src="../../../../../../../../10%20NEXAH%20CORE/NEXAH/APPLICATIONS/game4life_plus1/three-domain-transition-test/domain-engine.js"></script><script src="../../../a0-numbermagick-number-lens.js"></script><script src="../../../a0-family-spatial-navigation.js"></script><script src="../../../a0-game-of-worlds-model.js"></script><script src="../../../a0-trinity-lens.js"></script><script src="../../../a0-game-of-numbers-model.js?v=20261101-carrier-1031-r1"></script><script src="../../../assets/a0-blue-body-dodeca-countershot-v1.js"></script><script src="../../../a0-layered-pentagon-scene.js"></script><script src="../../../assets/vendor/a0-model-viewer-classic.js"></script><script src="../../../a0-cathedral-parts.js"></script><script src="../../../a0-cathedral-world-projection.js"></script><script src="../../../a0-cathedral-world-view.js"></script><script src="../../../a0-number-parallel-model.js?v=20261031-qrt20-r1"></script><script src="../../../a0-number-parallel-view.js"></script><script src="../../../../../../SCIENCE_LAB/CASE_STUDIES/NEXAH_CON_DAO_JANUS_BREATH_SEQUENCER_2026-10-06/breath-model.js"></script><script src="../../a0-con-dao-breath-browser-adapter-v1.js"></script><script src="../../../a0-con-dao-phase.js"></script><script src="../../../a0-prime-address-countershot.js"></script><script src="../../../a0-loki-tessarec-pipe.js?v=20261126-clock-57"></script><script src="../../../a0-helix-view-adapter.js?rev=zeta-contact-wheel"></script><script src="../../../a0-platinum-iridium-pi-oval-sampler.js"></script><script src="../../../a0-game-of-numbers.js?v=xix-listening-guide"></script><script src="../../../a0-angle-sequence.js?v=1"></script>
 </body></html>
