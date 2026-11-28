@@ -23,6 +23,12 @@
   const clockAddressSource = $('wheelClockAddressSource');
   const clockAddressModuli = [24, 408, 432, 360, 390, 57];
   const clockGateMarks = [0, 204, 343, 390];
+  const resonanceModulus = 36;
+  const resonancePath = [18, 29, 36];
+  const resonanceChord = [17, 29];
+  const resonanceMarks = [17, ...resonancePath, 81];
+  const resonanceDial = $('wheelClockResonanceDial');
+  const resonanceReadout = $('wheelClockResonanceReadout');
   const clockAddressExamples = new Set(['3656', '3565']);
   let lokiBeatStep = null;
   let lokiHold = null;
@@ -32,6 +38,53 @@
   }
   function clockRingRadius(index) {
     return 32 + index * 14;
+  }
+  function resonancePoint(address, radius = 89) {
+    return dialPoint(120, radius, 1 / 4 - (address % resonanceModulus) / resonanceModulus);
+  }
+  function initClockResonance(selectClockAddress) {
+    if (!resonanceDial) return;
+    const angle = (from, to) => (to - from) * (360 / resonanceModulus);
+    const [start, middle, end] = resonancePath;
+    const [chordStart, chordEnd] = resonanceChord;
+    const arc = (from, to) => `<path data-resonance-arc="${from}-${to}" data-degrees="${angle(from, to)}" d="M${resonancePoint(from).join(' ')} A89 89 0 0 0 ${resonancePoint(to).join(' ')}"/>`;
+    const ticks = Array.from({length: resonanceModulus}, (_, address) => {
+      const [x, y] = resonancePoint(address);
+      return `<circle class="wheel-resonance-tick" cx="${x}" cy="${y}" r="2"/>`;
+    }).join('');
+    const marks = resonanceMarks.map(address => {
+      const [x, y] = resonancePoint(address);
+      const [lx, ly] = resonancePoint(address, 104);
+      const label = address === 81 ? '9 (81)' : address === 36 ? '0 / 36' : address;
+      return `<g data-resonance-mark="${address}"><circle cx="${x}" cy="${y}" r="4"/><text class="wheel-dial-number" x="${lx}" y="${ly}">${label}</text></g>`;
+    }).join('');
+    resonanceDial.innerHTML = `<circle class="wheel-dial-ring" cx="120" cy="120" r="89"/>${ticks}
+      ${arc(start, middle)}${arc(middle, end)}
+      <path data-resonance-chord data-degrees="${angle(chordStart, chordEnd)}" d="M${resonancePoint(chordStart).join(' ')} L${resonancePoint(chordEnd).join(' ')}"/>
+      ${marks}<circle class="wheel-resonance-cursor" r="7"/>`;
+    $('wheelClockResonanceAngles').innerHTML =
+      `<li>18 → 29 → 36 · ${angle(start, middle)}° + ${angle(middle, end)}° = ${angle(start, end)}° · Halbkreis</li>
+      <li>17 ↔ 29 · ${angle(chordStart, chordEnd)}° Mittelpunktswinkel</li>`;
+    resonanceMarks.forEach(mark => {
+      $(`wheelClockResonance${mark}`).addEventListener('click', () => {
+        clockAddressSource.value = String(mark);
+        selectClockAddress();
+      });
+    });
+  }
+  function paintClockResonance(number, followsStep) {
+    if (!resonanceDial) return;
+    const remainder = number % resonanceModulus;
+    const turns = Math.floor(number / resonanceModulus);
+    const [x, y] = resonancePoint(remainder);
+    const cursor = resonanceDial.querySelector('.wheel-resonance-cursor');
+    cursor.setAttribute('cx', x);
+    cursor.setAttribute('cy', y);
+    resonanceMarks.forEach(mark => {
+      $(`wheelClockResonance${mark}`).setAttribute('aria-pressed', String(!followsStep && number === mark));
+    });
+    const text = `${number} = ${turns} × ${resonanceModulus} + ${remainder} · Rest ${remainder} · ${turns} ${turns === 1 ? 'Umlauf' : 'Umläufe'}`;
+    if (resonanceReadout.textContent !== text) resonanceReadout.textContent = text;
   }
   function initClockAddress() {
     const dial = $('wheelClockAddressRings');
@@ -59,6 +112,7 @@
         selectClockAddress();
       });
     });
+    initClockResonance(selectClockAddress);
     paintClockAddress(0);
   }
   function paintClockAddress(step) {
@@ -89,6 +143,7 @@
       ? `Marke ${number}° · Mod 390: Rest ${number % 390} · Mod 360: ${number % 360}° · 390er-Umläufe: ${Math.floor(number / 390)}`
       : 'Wähle eine Marke für den Vergleich von Mod 390 und Mod 360.';
     if (gateReadout.textContent !== gateText) gateReadout.textContent = gateText;
+    paintClockResonance(number, followsStep);
     $('wheelClockShared24').textContent = String(number % 24);
     $('wheelClockShared30').textContent = String(number % 30);
     const comparing = clockAddressExamples.has(clockAddressSource.value);

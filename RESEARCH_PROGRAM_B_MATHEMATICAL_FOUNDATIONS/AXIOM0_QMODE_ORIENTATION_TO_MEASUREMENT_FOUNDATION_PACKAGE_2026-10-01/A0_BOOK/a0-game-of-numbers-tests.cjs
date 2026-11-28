@@ -52,6 +52,8 @@ const clockRings = new Map([24, 408, 432, 360, 390, 57].map(modulus => {
   return [`[data-clock-mod="${modulus}"]`, {...element(), querySelector: () => marker}];
 }));
 nodes.wheelClockAddressRings.querySelector = selector => clockRings.get(selector) ?? clockCenter;
+const resonanceCursor = element();
+nodes.wheelClockResonanceDial.querySelector = () => resonanceCursor;
 nodes.wheelClockAddressSource.value = 'step';
 // Mix controls and rail elements for the Number Lens controller's initial render.
 nodes.wheelMix.querySelectorAll=()=>[element(),element()];
@@ -98,6 +100,20 @@ for (const [address, shared24, shared30] of [[219, 3, 9], [570, 18, 0], [4680, 0
     'Clock Address shares both reduced residues at ' + address);
 }
 ok(html.includes('Winkeltempo Mod 360 zu Mod 390 · <strong>13:12</strong>'), '2+2 shows the angle-speed ratio');
+ok(nodes.wheelClockResonanceAngles.innerHTML.includes('110° + 70° = 180°') &&
+  nodes.wheelClockResonanceDial.innerHTML.includes('data-resonance-arc="18-29" data-degrees="110"') &&
+  nodes.wheelClockResonanceDial.innerHTML.includes('data-resonance-arc="29-36" data-degrees="70"'),
+  'The two drawn Mod 36 arcs form a semicircle');
+ok(nodes.wheelClockResonanceAngles.innerHTML.includes('17 ↔ 29 · 120°') &&
+  nodes.wheelClockResonanceDial.innerHTML.includes('data-resonance-chord data-degrees="120"'),
+  'The 17–29 chord subtends 120 degrees');
+nodes.wheelClockResonance81.events.click();
+ok(nodes.wheelClockAddressSource.value === '81' && clockCenter.textContent === 81 &&
+  nodes.wheelClockResonanceReadout.textContent === '81 = 2 × 36 + 9 · Rest 9 · 2 Umläufe',
+  'The resonance preset selects the shared address and keeps the two turns');
+nodes.wheelClockResonance36.events.click();
+ok(nodes.wheelClockResonanceReadout.textContent === '36 = 1 × 36 + 0 · Rest 0 · 1 Umlauf',
+  'Address 36 returns to zero with one retained turn');
 nodes.wheelClockAddressSource.value = 'step';
 nodes.wheelClockAddressSource.events.change();
 ok(clockCenter.textContent === 0 && clockRests() === '0,0,0,0,0,0' &&

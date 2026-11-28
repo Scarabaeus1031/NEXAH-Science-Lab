@@ -606,10 +606,19 @@ body[data-number-view=qrt20] canvas{min-height:720px;background:radial-gradient(
 #wheelLoki19[data-rest="0"] .wheel-mod19-needle { stroke: #ffda80; }
 #wheelClockAddress { border-color: #685a3d; }
 .wheel-clock-source { display: flex; align-items: center; gap: 8px; }
-#wheelClockGate { margin-top: 12px; padding-top: 10px; border-top: 1px solid #315362; }
-#wheelClockGate h4 { margin: 0 0 6px; }
-#wheelClockGate button[aria-pressed="true"] { border-color: #ffda80; color: #ffda80; }
-#wheelClockGateReadout { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
+#wheelClockGate, #wheelClockResonance { margin-top: 12px; padding-top: 10px; border-top: 1px solid #315362; }
+#wheelClockGate h4, #wheelClockResonance h4 { margin: 0 0 6px; }
+#wheelClockGate button[aria-pressed="true"], #wheelClockResonance button[aria-pressed="true"] { border-color: #ffda80; color: #ffda80; }
+#wheelClockGateReadout, #wheelClockResonanceReadout { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
+#wheelClockResonanceDial { display: block; width: 100%; max-width: 260px; height: auto; margin: 6px auto; }
+#wheelClockResonanceDial [data-resonance-arc] { fill: none; stroke: #ffbe64; stroke-width: 3; }
+#wheelClockResonanceDial [data-resonance-arc="29-36"] { stroke: #83dbb6; }
+#wheelClockResonanceDial [data-resonance-chord] { fill: none; stroke: #e8a5f8; stroke-width: 2; stroke-dasharray: 4 4; }
+#wheelClockResonanceDial [data-resonance-mark] circle { fill: #e3f0f4; }
+#wheelClockResonanceDial [data-resonance-mark="81"] circle { fill: #ffda80; }
+#wheelClockResonanceAngles { margin: 6px 0; padding-inline-start: 20px; }
+.wheel-resonance-tick { fill: #ae955e; }
+.wheel-resonance-cursor { fill: none; stroke: #78e4ff; stroke-width: 2; }
 #wheelClockAddressTransition, #wheelClockAddressComparison { margin: 8px 0 0; color: #ffda80; }
 [data-clock-mod="57"] .wheel-dial-ring, [data-clock-mod="57"] .wheel-clock-tick { stroke: #ffda80; }
 #wheelClockAddressValues [data-clock-row="57"] { background: #283327; }
