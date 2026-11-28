@@ -42,9 +42,10 @@ check(ui.includes('<code>G77</code>') && ui.includes('7×11 CRT / Rath-grid adap
 check(ui.includes('The separate 2501/5002 arithmetic is not assigned to this plate view'), '2501/5002 arithmetic is explicitly kept outside the plate reading');
 check(ui.includes('No new Cube identity is introduced'), 'display palette and reading selection remain explicitly unnamed');
 check(ui.includes('area=base*base') && ui.includes('volume=base*base*base'), 'plate area and volume are computed from the selected base');
-check(ui.includes("plateBase===11?10:12"), 'Base-11 opens at the 1210 pre-closure and Base-12 at full 1728 closure');
+check(ui.includes("plateBase===11?10:plateBase"), 'Base-11 opens at the 1210 pre-closure and Base-12 at full 1728 closure');
 check(10 * 11 ** 2 === 1210 && 11 ** 3 === 1331, 'Base-11 pre-closure and full-envelope counts are exact');
 check(12 * 12 ** 2 === 12 ** 3 && 12 ** 3 === 1728, 'Base-12 twelve-plate closure is exact');
+check(html.includes('data-pc-plate-base="13"') && 13 * 13 ** 2 === 2197 && 13 ** 3 - 12 ** 3 === 469, 'Base-13 is selectable with 2197 positions and a capacity difference of 469');
 
 check(html.includes('data-pc-view="centered"'), 'workbench exposes the centered four-plate motion view');
 check((html.match(/data-pc-centered-size=/g) || []).length === 4, '3², 5², 7² and 25² windows are selectable');
