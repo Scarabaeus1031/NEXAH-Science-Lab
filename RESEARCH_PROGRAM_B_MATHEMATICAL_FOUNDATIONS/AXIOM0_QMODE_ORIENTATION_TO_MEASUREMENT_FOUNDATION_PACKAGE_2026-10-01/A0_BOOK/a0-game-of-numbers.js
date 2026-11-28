@@ -30,6 +30,39 @@
   const resonanceDial = $('wheelClockResonanceDial');
   const resonanceReadout = $('wheelClockResonanceReadout');
   const clockAddressExamples = new Set(['3656', '3565']);
+  const mayaModulus = 64;
+  const mayaAlpha = 1087;
+  const mayaBeta = Number([...String(mayaAlpha)].reverse().join(''));
+  const mayaAlphaPhase = mayaAlpha % mayaModulus;
+  const mayaBetaPhase = mayaModulus - mayaAlphaPhase;
+  const mayaAddress = mayaAlpha + mayaBeta;
+  const mayaPhaseSum = mayaAlphaPhase + mayaBetaPhase;
+  const mayaMarks = new Map([
+    [mayaAlpha, { label: 'Alpha', phase: mayaAlphaPhase }],
+    [mayaBeta, { label: 'Beta', phase: mayaBetaPhase }],
+    [mayaAddress, { label: 'P', phase: mayaPhaseSum }],
+  ]);
+  const mayaDial = $('wheelClockMayaDial');
+  const mayaReadout = $('wheelClockMayaReadout');
+  const mayaGlyphTones = new Map([
+    ['Z', 639],
+    ['Σ', 741],
+    ['I', 852],
+    ['△', 963],
+    ['∇', 417],
+    ['⊙', 174],
+    ['Q', 111],
+  ]);
+  const mayaGlyphPicker = $('wheelClockMayaGlyph');
+  const mayaToneStatus = $('wheelClockMayaToneStatus');
+  const mayaFrequencies = [...mayaGlyphTones.values()];
+  const mayaReturnFrequency = mayaFrequencies.reduce((a, b) => {
+    while (b) [a, b] = [b, a % b];
+    return a;
+  });
+  const mayaToneDuration = 1 / mayaReturnFrequency;
+  let mayaAudio;
+  let mayaTonePlaying = false;
   let lokiBeatStep = null;
   let lokiHold = null;
   function dialPoint(center, radius, phase) {
@@ -86,6 +119,107 @@
     const text = `${number} = ${turns} × ${resonanceModulus} + ${remainder} · Rest ${remainder} · ${turns} ${turns === 1 ? 'Umlauf' : 'Umläufe'}`;
     if (resonanceReadout.textContent !== text) resonanceReadout.textContent = text;
   }
+  function mayaPoint(phase) {
+    return dialPoint(110, 58, (phase % mayaModulus) / mayaModulus);
+  }
+  async function playMayaGlyphTones(frequencies, label) {
+    if (mayaTonePlaying) return;
+    mayaTonePlaying = true;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      mayaAudio ??= new Audio();
+      await mayaAudio.resume();
+      const start = mayaAudio.currentTime + 0.02;
+      const end = start + mayaToneDuration;
+      const envelope = mayaAudio.createGain();
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(0.14 / frequencies.length, start + 0.008);
+      envelope.gain.setValueAtTime(0.14 / frequencies.length, end - 0.008);
+      envelope.gain.linearRampToValueAtTime(0, end);
+      envelope.connect(mayaAudio.destination);
+      const tones = frequencies.map(frequency => {
+        const tone = mayaAudio.createOscillator();
+        tone.type = 'sine';
+        tone.frequency.setValueAtTime(frequency, start);
+        tone.connect(envelope);
+        return tone;
+      });
+      let playing = tones.length;
+      for (const tone of tones) {
+        tone.onended = () => {
+          tone.disconnect();
+          playing -= 1;
+          if (playing) return;
+          envelope.disconnect();
+          mayaTonePlaying = false;
+          mayaToneStatus.textContent = `${label} · Phase 0 nach 1/${mayaReturnFrequency} s`;
+        };
+        tone.start(start);
+        tone.stop(end);
+      }
+      mayaToneStatus.textContent = `${label} · Start bei P, Phase 0`;
+    } catch {
+      mayaTonePlaying = false;
+      mayaToneStatus.textContent = 'Glyphenton konnte nicht gestartet werden.';
+    }
+  }
+  function initClockMaya(selectClockAddress) {
+    if (!mayaDial) return;
+    const ticks = Array.from({length: mayaModulus}, (_, phase) => {
+      const [x, y] = mayaPoint(phase);
+      return `<circle class="wheel-resonance-tick" cx="${x}" cy="${y}" r="1.6"/>`;
+    }).join('');
+    const markers = [...mayaMarks].map(([address, {phase}]) => {
+      const [x, y] = mayaPoint(phase);
+      return `<circle class="wheel-maya-marker" data-maya-address="${address}" cx="${x}" cy="${y}" r="2.5"/>`;
+    }).join('');
+    mayaDial.innerHTML = `<circle class="wheel-dial-ring" cx="110" cy="110" r="58"/>${ticks}${markers}
+      <text class="wheel-dial-number" x="82" y="43">${mayaAlphaPhase}</text>
+      <text class="wheel-dial-number" x="110" y="38">0 / ${mayaModulus}</text>
+      <text class="wheel-dial-number" x="138" y="43">${mayaBetaPhase}</text>
+      <circle class="wheel-resonance-cursor" r="4.5" visibility="hidden"/>`;
+    $('wheelClockMayaSummary').textContent =
+      `${mayaAlpha} ↔ ${mayaBeta} · ${mayaAlpha} + ${mayaBeta} = ${mayaAddress} · ${mayaAlphaPhase}/${mayaModulus} + ${mayaBetaPhase}/${mayaModulus} = ${mayaPhaseSum}/${mayaModulus}`;
+    mayaGlyphPicker.innerHTML = [...mayaGlyphTones].map(([glyph, frequency]) =>
+      `<option value="${glyph}">${glyph} · ${frequency} Hz</option>`).join('');
+    $('wheelClockMayaTonePeriod').textContent =
+      `Gemeinsamer Phasenreturn nach 1/${mayaReturnFrequency} s · ${mayaFrequencies.map(f => f / mayaReturnFrequency).join(' / ')} Schwingungen`;
+    $('wheelClockMayaAllTones').addEventListener('click', () => {
+      clockAddressSource.value = String(mayaAddress);
+      selectClockAddress();
+      return playMayaGlyphTones(mayaFrequencies, 'Alle sieben Glyphentöne');
+    });
+    for (const address of mayaMarks.keys()) {
+      $(`wheelClockMaya${address}`).addEventListener('click', () => {
+        clockAddressSource.value = String(address);
+        selectClockAddress();
+        if (address === mayaAddress) return playSelectedMayaGlyph();
+      });
+    }
+  }
+  function playSelectedMayaGlyph() {
+    const glyph = mayaGlyphPicker.value;
+    const frequency = mayaGlyphTones.get(glyph);
+    if (frequency) return playMayaGlyphTones([frequency], `${glyph} · ${frequency} Hz`);
+  }
+  function paintClockMaya(number, followsStep) {
+    if (!mayaDial) return;
+    const selected = followsStep ? undefined : mayaMarks.get(number);
+    for (const address of mayaMarks.keys()) {
+      $(`wheelClockMaya${address}`).setAttribute('aria-pressed', String(Boolean(selected) && address === number));
+    }
+    const cursor = mayaDial.querySelector('.wheel-resonance-cursor');
+    cursor.setAttribute('visibility', selected ? 'visible' : 'hidden');
+    mayaReadout.hidden = !selected;
+    if (!selected) return;
+    const phase = selected.phase % mayaModulus;
+    const [x, y] = mayaPoint(phase);
+    cursor.setAttribute('cx', x);
+    cursor.setAttribute('cy', y);
+    const turns = Math.floor(selected.phase / mayaModulus);
+    const text = `${selected.label} ${number} · Phase ${phase === 0 ? '0' : `${phase}/${mayaModulus}`} · ${turns} ${turns === 1 ? 'Umlauf' : 'Umläufe'}`;
+    if (mayaReadout.textContent !== text) mayaReadout.textContent = text;
+  }
   function initClockAddress() {
     const dial = $('wheelClockAddressRings');
     if (!dial) return;
@@ -105,7 +239,10 @@
       paintClockAddress(step);
       if (lokiPipe) paintLoki19(step);
     }
-    clockAddressSource.addEventListener('change', selectClockAddress);
+    clockAddressSource.addEventListener('change', () => {
+      selectClockAddress();
+      if (Number(clockAddressSource.value) === mayaAddress && mayaGlyphPicker) return playSelectedMayaGlyph();
+    });
     clockGateMarks.forEach(mark => {
       $(`wheelClockGate${mark}`).addEventListener('click', () => {
         clockAddressSource.value = String(mark);
@@ -113,6 +250,7 @@
       });
     });
     initClockResonance(selectClockAddress);
+    initClockMaya(selectClockAddress);
     paintClockAddress(0);
   }
   function paintClockAddress(step) {
@@ -144,6 +282,7 @@
       : 'Wähle eine Marke für den Vergleich von Mod 390 und Mod 360.';
     if (gateReadout.textContent !== gateText) gateReadout.textContent = gateText;
     paintClockResonance(number, followsStep);
+    paintClockMaya(number, followsStep);
     $('wheelClockShared24').textContent = String(number % 24);
     $('wheelClockShared30').textContent = String(number % 30);
     const comparing = clockAddressExamples.has(clockAddressSource.value);

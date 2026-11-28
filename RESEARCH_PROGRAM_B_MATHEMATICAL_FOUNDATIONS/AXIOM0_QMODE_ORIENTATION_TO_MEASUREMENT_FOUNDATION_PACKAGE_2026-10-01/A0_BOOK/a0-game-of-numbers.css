@@ -619,6 +619,13 @@ body[data-number-view=qrt20] canvas{min-height:720px;background:radial-gradient(
 #wheelClockResonanceAngles { margin: 6px 0; padding-inline-start: 20px; }
 .wheel-resonance-tick { fill: #ae955e; }
 .wheel-resonance-cursor { fill: none; stroke: #78e4ff; stroke-width: 2; }
+#wheelClockMaya { margin-top: 12px; padding-top: 10px; border-top: 1px solid #315362; }
+#wheelClockMaya h4 { margin: 0 0 6px; }
+#wheelClockMaya a { color: #a8ebff; }
+#wheelClockMaya button[aria-pressed="true"] { border-color: #ffda80; color: #ffda80; }
+#wheelClockMayaDial { display: block; width: 100%; max-width: 220px; height: auto; margin: 6px auto; }
+.wheel-maya-marker { fill: #ffda80; }
+#wheelClockMayaReadout:not([hidden]) { display: block; color: #ffda80; font-variant-numeric: tabular-nums; }
 #wheelClockAddressTransition, #wheelClockAddressComparison { margin: 8px 0 0; color: #ffda80; }
 [data-clock-mod="57"] .wheel-dial-ring, [data-clock-mod="57"] .wheel-clock-tick { stroke: #ffda80; }
 #wheelClockAddressValues [data-clock-row="57"] { background: #283327; }

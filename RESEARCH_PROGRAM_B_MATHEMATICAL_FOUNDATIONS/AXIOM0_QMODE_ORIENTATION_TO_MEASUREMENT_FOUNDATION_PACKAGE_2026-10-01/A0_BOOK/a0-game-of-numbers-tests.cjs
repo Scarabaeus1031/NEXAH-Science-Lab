@@ -55,6 +55,9 @@ nodes.wheelClockAddressRings.querySelector = selector => clockRings.get(selector
 const resonanceCursor = element();
 nodes.wheelClockResonanceDial.querySelector = () => resonanceCursor;
 nodes.wheelClockAddressSource.value = 'step';
+const mayaCursor = element();
+mayaCursor.setAttribute = (name, value) => { mayaCursor[name] = value; };
+nodes.wheelClockMayaDial.querySelector = () => mayaCursor;
 // Mix controls and rail elements for the Number Lens controller's initial render.
 nodes.wheelMix.querySelectorAll=()=>[element(),element()];
 nodes.wheelMixGrid.querySelectorAll=()=>Array.from({length:2},()=>{
@@ -100,6 +103,16 @@ for (const [address, shared24, shared30] of [[219, 3, 9], [570, 18, 0], [4680, 0
     'Clock Address shares both reduced residues at ' + address);
 }
 ok(html.includes('Winkeltempo Mod 360 zu Mod 390 · <strong>13:12</strong>'), '2+2 shows the angle-speed ratio');
+ok(nodes.wheelClockMayaSummary.textContent === '1087 ↔ 7801 · 1087 + 7801 = 8888 · 63/64 + 1/64 = 64/64',
+  'MAYA preserves the decimal mirror and the independent phase sum');
+for (const [address, label, phase, turns] of [[1087, 'Alpha', '63/64', '0 Umläufe'],
+  [7801, 'Beta', '1/64', '0 Umläufe'], [8888, 'P', '0', '1 Umlauf']]) {
+  nodes[`wheelClockMaya${address}`].events.click();
+  ok(clockCenter.textContent === address && !nodes.wheelClockMayaReadout.hidden &&
+    nodes.wheelClockMayaReadout.textContent === `${label} ${address} · Phase ${phase} · ${turns}`,
+    'MAYA separates the shared decimal address from its declared phase');
+}
+ok(mayaCursor.cx === 110 && mayaCursor.cy === 52, 'The full 64-step return sits at the zero tick');
 ok(nodes.wheelClockResonanceAngles.innerHTML.includes('110° + 70° = 180°') &&
   nodes.wheelClockResonanceDial.innerHTML.includes('data-resonance-arc="18-29" data-degrees="110"') &&
   nodes.wheelClockResonanceDial.innerHTML.includes('data-resonance-arc="29-36" data-degrees="70"'),
@@ -108,6 +121,7 @@ ok(nodes.wheelClockResonanceAngles.innerHTML.includes('17 ↔ 29 · 120°') &&
   nodes.wheelClockResonanceDial.innerHTML.includes('data-resonance-chord data-degrees="120"'),
   'The 17–29 chord subtends 120 degrees');
 nodes.wheelClockResonance81.events.click();
+ok(nodes.wheelClockMayaReadout.hidden && mayaCursor.visibility === 'hidden', 'An unrelated address clears the active MAYA phase');
 ok(nodes.wheelClockAddressSource.value === '81' && clockCenter.textContent === 81 &&
   nodes.wheelClockResonanceReadout.textContent === '81 = 2 × 36 + 9 · Rest 9 · 2 Umläufe',
   'The resonance preset selects the shared address and keeps the two turns');
@@ -325,7 +339,45 @@ async function verifyWheelAudioClock() {
   }
 }
 
-verifyWheelAudioClock().then(() => {
+async function verifyMayaGlyphReturn() {
+  const tones = [];
+  box.AudioContext = class {
+    currentTime = 10;
+    async resume() {}
+    createGain() {
+      return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {}, disconnect() {} };
+    }
+    createOscillator() {
+      const tone = {
+        frequency: { setValueAtTime(value, time) { tone.pitch = value; tone.pitchTime = time; } },
+        connect() {}, disconnect() {},
+        start(time) { tone.onset = time; },
+        stop(time) { tone.end = time; },
+      };
+      tones.push(tone);
+      return tone;
+    }
+  };
+  nodes.wheelClockMayaGlyph.value = 'Σ';
+  await nodes.wheelClockMaya8888.events.click();
+  ok(tones.length === 1 && tones[0].pitch === 741 && tones[0].type === 'sine' &&
+    nodes.wheelClockMayaReadout.textContent === 'P 8888 · Phase 0 · 1 Umlauf' &&
+    nodes.wheelClockMayaToneStatus.textContent === 'Σ · 741 Hz · Start bei P, Phase 0',
+    'P starts only the selected glyph with a zero-phase sine');
+  tones.pop().onended();
+  await nodes.wheelClockMayaAllTones.events.click();
+  ok(tones.map(tone => tone.pitch).join(',') === '639,741,852,963,417,174,111',
+    'The common return starts all seven declared glyph frequencies');
+  const {onset, end} = tones[0];
+  ok(Math.abs(end - onset - 1 / 3) < 1e-12 && tones.every(tone =>
+    tone.type === 'sine' && tone.onset === onset && tone.pitchTime === onset &&
+    tone.end === end && tone.pitch % 3 === 0), 'Glyph sines share the onset and return after one third of a second');
+  for (const tone of tones) tone.onended();
+  ok(nodes.wheelClockMayaToneStatus.textContent === 'Alle sieben Glyphentöne · Phase 0 nach 1/3 s',
+    'The common phase return is shown after the last voice ends');
+}
+
+verifyWheelAudioClock().then(verifyMayaGlyphReturn).then(() => {
   console.log(JSON.stringify({status:'PASS',checks,scope:'exact source recurrences, finite display contracts, saved replay, real number controller/render commands in simulated DOM; browser pixel/Human acceptance NOT PERFORMED'},null,2));
 }).catch(error => {
   console.error(error);
