@@ -26,9 +26,11 @@
   const resonanceModulus = 36;
   const resonancePath = [18, 29, 36];
   const resonanceChord = [17, 29];
-  const resonanceMarks = [17, ...resonancePath, 81];
+  const primeMirrorKnot = 197891;
+  const resonanceMarks = [17, ...resonancePath, 81, primeMirrorKnot];
   const resonanceDial = $('wheelClockResonanceDial');
   const resonanceReadout = $('wheelClockResonanceReadout');
+  const primeMirrorReadout = $('wheelClockPrimeMirrorReadout');
   const clockAddressExamples = new Set(['3656', '3565']);
   const mayaModulus = 64;
   const mayaAlpha = 1087;
@@ -88,7 +90,8 @@
     const marks = resonanceMarks.map(address => {
       const [x, y] = resonancePoint(address);
       const [lx, ly] = resonancePoint(address, 104);
-      const label = address === 81 ? '9 (81)' : address === 36 ? '0 / 36' : address;
+      const label = address === primeMirrorKnot ? address % resonanceModulus
+        : address === 81 ? '9 (81)' : address === 36 ? '0 / 36' : address;
       return `<g data-resonance-mark="${address}"><circle cx="${x}" cy="${y}" r="4"/><text class="wheel-dial-number" x="${lx}" y="${ly}">${label}</text></g>`;
     }).join('');
     resonanceDial.innerHTML = `<circle class="wheel-dial-ring" cx="120" cy="120" r="89"/>${ticks}
@@ -98,6 +101,8 @@
     $('wheelClockResonanceAngles').innerHTML =
       `<li>18 → 29 → 36 · ${angle(start, middle)}° + ${angle(middle, end)}° = ${angle(start, end)}° · Halbkreis</li>
       <li>17 ↔ 29 · ${angle(chordStart, chordEnd)}° Mittelpunktswinkel</li>`;
+    const reversedKnot = [...String(primeMirrorKnot)].reverse().join('');
+    primeMirrorReadout.textContent = `Dezimalumkehr ${reversedKnot} = 269 × 739`;
     resonanceMarks.forEach(mark => {
       $(`wheelClockResonance${mark}`).addEventListener('click', () => {
         clockAddressSource.value = String(mark);
@@ -118,6 +123,7 @@
     });
     const text = `${number} = ${turns} × ${resonanceModulus} + ${remainder} · Rest ${remainder} · ${turns} ${turns === 1 ? 'Umlauf' : 'Umläufe'}`;
     if (resonanceReadout.textContent !== text) resonanceReadout.textContent = text;
+    primeMirrorReadout.hidden = number !== primeMirrorKnot;
   }
   function mayaPoint(phase) {
     return dialPoint(110, 58, (phase % mayaModulus) / mayaModulus);

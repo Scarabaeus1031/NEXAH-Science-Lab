@@ -53,6 +53,7 @@ const clockRings = new Map([24, 408, 432, 360, 390, 57].map(modulus => {
 }));
 nodes.wheelClockAddressRings.querySelector = selector => clockRings.get(selector) ?? clockCenter;
 const resonanceCursor = element();
+resonanceCursor.setAttribute = (name, value) => { resonanceCursor[name] = value; };
 nodes.wheelClockResonanceDial.querySelector = () => resonanceCursor;
 nodes.wheelClockAddressSource.value = 'step';
 const mayaCursor = element();
@@ -128,8 +129,18 @@ ok(nodes.wheelClockAddressSource.value === '81' && clockCenter.textContent === 8
 nodes.wheelClockResonance36.events.click();
 ok(nodes.wheelClockResonanceReadout.textContent === '36 = 1 × 36 + 0 · Rest 0 · 1 Umlauf',
   'Address 36 returns to zero with one retained turn');
+nodes.wheelClockResonance197891.events.click();
+const knotMarker = nodes.wheelClockResonanceDial.innerHTML.match(/data-resonance-mark="197891"><circle cx="([^"]+)" cy="([^"]+)"/);
+ok(nodes.wheelClockAddressSource.value === '197891' && clockCenter.textContent === 197891 &&
+  nodes.wheelClockResonanceReadout.textContent === '197891 = 5496 × 36 + 35 · Rest 35 · 5496 Umläufe' &&
+  Number(knotMarker?.[1]) === resonanceCursor.cx && Number(knotMarker?.[2]) === resonanceCursor.cy,
+  'Prime Mirror Knot selects position 35 and retains 5496 turns on the shared address');
+ok(!nodes.wheelClockPrimeMirrorReadout.hidden &&
+  nodes.wheelClockPrimeMirrorReadout.textContent === 'Dezimalumkehr 198791 = 269 × 739' && 269 * 739 === 198791,
+  'The decimal reversal exposes the exact factor pair');
 nodes.wheelClockAddressSource.value = 'step';
 nodes.wheelClockAddressSource.events.change();
+ok(nodes.wheelClockPrimeMirrorReadout.hidden, 'The reversal readout follows the selected address');
 ok(clockCenter.textContent === 0 && clockRests() === '0,0,0,0,0,0' &&
   nodes.wheelClockShared24.textContent === '0' && nodes.wheelClockShared30.textContent === '0' &&
   nodes.wheelClockAddressComparison.hidden, 'Returning to step mode restores the current step');
