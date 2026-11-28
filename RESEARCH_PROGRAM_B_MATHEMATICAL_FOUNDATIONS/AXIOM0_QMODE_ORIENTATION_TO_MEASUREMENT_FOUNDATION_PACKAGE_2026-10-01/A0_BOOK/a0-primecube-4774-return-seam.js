@@ -1,5 +1,38 @@
 (function(){
   'use strict';
+  const halfSide = Math.hypot((Math.sqrt(7) + Math.sqrt(2)) / 2, 1);
+  const rootSquare = [
+    { label: 'A', x: -halfSide, y: halfSide },
+    { label: 'B', x: halfSide, y: halfSide },
+    { label: 'C', x: halfSide, y: -halfSide },
+    { label: 'D', x: -halfSide, y: -halfSide }
+  ];
+  const area = (rootSquare[1].x - rootSquare[0].x) * (rootSquare[1].y - rootSquare[2].y);
+  const formattedArea = area.toFixed(4).replace('.', ',');
+  function moireRootGeometry(){
+    const scale = 70;
+    const screen = (x, y) => [330 + scale * x, 255 - scale * y];
+    const corners = rootSquare.map(({label,x,y}) => {
+      const [cx,cy] = screen(x,y);
+      return `<circle data-root-corner="${label}" data-x="${x}" data-y="${y}" cx="${cx}" cy="${cy}" r="4" fill="#e7efff"/>
+        <text x="${cx + (x < 0 ? -12 : 12)}" y="${cy + 5}" text-anchor="middle" fill="#e7efff" font-size="13">${label}</text>`;
+    }).join('');
+    const roots = [2,3,5,7].map((n,i) => {
+      const [cx,cy] = screen(Math.sqrt(n),0);
+      const labelOffset = i % 2 === 0 ? -22 : 31;
+      return `<circle data-moire-root="${n}" cx="${cx}" cy="${cy}" r="4" fill="#ffd153" stroke="#05070b"/>
+        <path d="M${cx} ${cy}v${labelOffset < 0 ? -13 : 17}" stroke="#ffd153"/>
+        <text x="${cx}" y="${cy + labelOffset}" text-anchor="middle" fill="#ffd153" font-size="14" paint-order="stroke" stroke="#05070b" stroke-width="3">√${n}</text>`;
+    }).join('');
+    const points = rootSquare.map(({x,y}) => screen(x,y).join(',')).join(' ');
+    return `<g aria-label="Root-Punkte und zentrales Quadrat">
+      <polygon data-moire-root-square points="${points}" fill="#66bde3" fill-opacity=".08" stroke="#a9e6ff" stroke-width="1.5"/>
+      <path data-moire-mirror-axis d="M72 255H588" stroke="#ffd153" stroke-width="2"/>
+      <text x="86" y="243" fill="#ffd153" font-size="14" paint-order="stroke" stroke="#05070b" stroke-width="3">Spiegelachse y = 0</text>
+      <circle cx="330" cy="255" r="5" fill="#fff"/>
+      ${corners}${roots}
+    </g>`;
+  }
   function boot(root){
     const M=window.A0PrimecubeModel,stage=root.querySelector('[data-pc-rs-stage]'),detail=root.querySelector('[data-pc-rs-detail]'),stepButton=root.querySelector('[data-pc-rs-step]');
     if(!M||!stage||!detail)return;
@@ -20,7 +53,7 @@
     function arrowDefs(){return '<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#57ddf7"/></marker><filter id="soft"><feGaussianBlur stdDeviation="2.2"/></filter></defs>'}
     function moireSvg(record){
       const family=(count,color,phase)=>Array.from({length:count},(_,i)=>{const t=i/(count-1),y=82+t*346,wobble=18*Math.sin((t*6+phase)*Math.PI);return `<path d="M92 ${y.toFixed(2)} Q330 ${(255+wobble).toFixed(2)} 568 ${(428-y+82).toFixed(2)}" fill="none" stroke="${color}" stroke-width="1" opacity=".16"/>`}).join('');
-      return `<svg class="pc-rs-moire" viewBox="0 0 660 510" role="img" aria-label="Constructed 47 and 74 line-family overlay">${arrowDefs()}<rect x="72" y="58" width="516" height="394" rx="24" fill="#05070b" stroke="#263b51"/><g class="pc-rs-moire-a" filter="url(#soft)">${family(47,'#57ddf7',0)}</g><g class="pc-rs-moire-b" filter="url(#soft)">${family(74,'#f064c7',.5)}</g><path d="M72 255H588" stroke="#ffd153" stroke-width="2"/><circle cx="330" cy="255" r="10" fill="#fff"/><text x="330" y="44" text-anchor="middle" fill="#e7efff" font-size="18" font-weight="800">47 LINES × 74 LINES · Δ 27</text><text x="330" y="480" text-anchor="middle" fill="#8295ad" font-family="ui-monospace" font-size="14">${record.moireOverlay.role}</text></svg>`;
+      return `<svg class="pc-rs-moire" viewBox="0 0 660 510" role="img" aria-label="47/74-Moiré mit Root-Punkten, horizontaler Spiegelachse und zentralem Quadrat">${arrowDefs()}<rect x="72" y="58" width="516" height="394" rx="24" fill="#05070b" stroke="#263b51"/><g class="pc-rs-moire-a" filter="url(#soft)">${family(47,'#57ddf7',0)}</g><g class="pc-rs-moire-b" filter="url(#soft)">${family(74,'#f064c7',.5)}</g>${moireRootGeometry()}<text x="330" y="44" text-anchor="middle" fill="#e7efff" font-size="18" font-weight="800">47 LINES × 74 LINES · Δ 27</text><text x="330" y="480" text-anchor="middle" fill="#8295ad" font-family="ui-monospace" font-size="14">${record.moireOverlay.role}</text></svg>`;
     }
     function swapSvg(pair,accent,title){
       return `<svg viewBox="0 0 660 510" role="img" aria-label="${title}">${arrowDefs()}<rect x="66" y="112" width="206" height="210" rx="28" fill="#101c2b" stroke="${accent}" stroke-width="2"/><rect x="388" y="112" width="206" height="210" rx="28" fill="#101c2b" stroke="${accent}" stroke-width="2"/><text x="169" y="205" text-anchor="middle" fill="#e8f0ff" font-size="42" font-weight="900">${pair.source.word}</text><text x="491" y="205" text-anchor="middle" fill="#e8f0ff" font-size="42" font-weight="900">${pair.target.word}</text><text x="169" y="249" text-anchor="middle" fill="#8295ad" font-size="16">${pair.source.factorization}</text><text x="491" y="249" text-anchor="middle" fill="#8295ad" font-size="16">${pair.target.factorization}</text><path d="M286 190H374" stroke="${accent}" stroke-width="4" marker-end="url(#a)"/><path d="M374 250H286" stroke="${accent}" stroke-width="4" marker-end="url(#a)"/><text x="330" y="155" text-anchor="middle" fill="${accent}" font-size="24" font-weight="900">S₂</text><text x="330" y="370" text-anchor="middle" fill="#ffd153" font-size="20" font-weight="800">${pair.law}</text><text x="330" y="410" text-anchor="middle" fill="#8295ad" font-size="15">${title}</text></svg>`;
@@ -203,7 +236,12 @@
       }else if(view==='BLOCK_SWAP_S2'){
         title='S₂ / 47|74';body=`<dt>FORWARD</dt><dd>${record.blockSwap.source.word} = ${record.blockSwap.source.value}</dd><dt>SWAP</dt><dd>${record.blockSwap.target.word} = ${record.blockSwap.target.value}</dd><dt>RETURN</dt><dd>S₂² = id · EXACT</dd><dt>BOUNDARY</dt><dd>BLOCK SWAP ≠ REV₄</dd>`;card='Beide Endpunkte sind REV₄-fixierte Palindrome. Der wirksame Operator tauscht jedoch die beiden Zweierblöcke.';
       }else if(view==='MOIRE_OVERLAY'){
-        title='MOIRÉ / MIDDLE';body=`<dt>FAMILY A</dt><dd>47 cyan screen lines</dd><dt>FAMILY B</dt><dd>74 magenta screen lines</dd><dt>TOTAL</dt><dd>${record.moireOverlay.totalLines} = 11²</dd><dt>PARAMETER</dt><dd>|74−47| = ${record.moireOverlay.differenceParameter}</dd>`;card='DISPLAY ONLY — konstruiertes Overlay zweier getrennter Inputs; keine physikalischen Schlieren, Energie oder Resonanz.';
+        title='MOIRÉ / MIDDLE';body=`<dt>FAMILY A</dt><dd>47 cyan screen lines</dd><dt>FAMILY B</dt><dd>74 magenta screen lines</dd><dt>TOTAL</dt><dd>${record.moireOverlay.totalLines} = 11²</dd><dt>PARAMETER</dt><dd>|74−47| = ${record.moireOverlay.differenceParameter}</dd>
+          <dt>SPIEGELACHSE</dt><dd>y = 0 · (x,y) ↦ (x,−y)</dd>
+          <dt>HALBE SEITE</dt><dd>h = √(13 + 2√14) / 2</dd>
+          <dt>ECKEN</dt><dd>A(−h,h) · B(h,h)<br>C(h,−h) · D(−h,−h)</dd>
+          <dt>FLÄCHE</dt><dd data-moire-square-area>13 + 2√14 ≈ ${formattedArea}</dd>`;
+        card='Die Root‑Punkte liegen fest auf der Spiegelachse. Das zentrierte Quadrat nutzt die Seitenformel aus der Skizze. Das 47/74‑Flimmern ist ein konstruiertes Overlay. λ/ISO und K‑Regel bleiben offen.';
       }else if(view==='MIRROR_9119'){
         title='9119 / COMPARATOR';body='<dt>FORWARD</dt><dd>91|19 = 9119 = 11·829</dd><dt>SWAP</dt><dd>19|91 = 1991 = 11·181</dd><dt>RETURN</dt><dd>S₂² = id · EXACT</dd><dt>STATUS</dt><dd>separate comparator</dd>';card='Die gemeinsame 11 ist exakte Arithmetik. Daraus folgt keine Identität oder Relation zu FESN:4774.';
       }else{
