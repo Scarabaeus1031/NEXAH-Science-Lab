@@ -2,11 +2,39 @@
 
 Date: `2026-10-10`
 
-Status: `DOCUMENTARY_SUBLEDGER / A0-BL-021, 023, 025, 035, 045, 051, 052, 053 AND 054 CLOSED OR OWNER-DISPOSED / A0-BL-050 BOUND / A0-BL-024 INFORMATION_LOST RESULT READY / OCB GAP REGISTER ADDED`
+Status: `DOCUMENTARY_SUBLEDGER / A0-BL-021, 023, 025, 035, 045, 051, 052, 053 AND 054 CLOSED OR OWNER-DISPOSED / A0-BL-050 BOUND / A0-BL-024 CLOSED / A0-BL-057 AND 058 CLOSED / A0-BL-056 OWNER-DEFERRED / OCB GAP REGISTER ADDED`
 
 Owning identity: `NEXAH_AX0_QMODE_FOUNDATION_PACKAGE`
 
 Mission Control backlog: `RELATIONAL_IDENTIFIABILITY_UNDER_REPRESENTATION_CHANGE`
+
+<a id="backlog-abgleich-20261128"></a>
+
+## Science Desk · Backlog-Abgleich vom 28. November 2026
+
+Das [Lab-Register](../../SCIENCE_LAB/LAB_REGISTER.md#current-records) führt **0 aktive Runs** und **1 zugelassene, zurückgestellte Studie**. Mission Control führt `M-CURATE01`. Der Abgleich übernimmt vorhandene Abschlussbelege.
+
+| Eintrag | Disposition | Abschlussbeleg oder verbleibender Punkt |
+|---|---|---|
+| A0-BL-022 · Coupled-channel dynamics | Abgeschlossen, Owner-angenommen | Der vollständige Kanal kehrt nach 60 Schritten zurück, die Carrier nach 30. [Labreport](../../SCIENCE_LAB/LABREPORTS/MATHEMATICS/LABREPORT_A0_BL_022_COUPLED_CHANNEL_DYNAMICS_001.md) |
+| A0-BL-024 · Q106 → O16 | Abgeschlossen, Owner-angenommen | Exakter Rückweg mit Residuum. Keine kanonische Auswahl der Abbildung. [Owner-Abschluss](../../SCIENCE_LAB/CASE_STUDIES/A0_BL_024_O16_Q106_STATE_RELATION_2026-10-18/06_OWNER_CLOSURE_RECORD.md) |
+| A0-BL-055 · Return-Ökonomie | Abgeschlossen, gemischter Befund | Exakter Return 3/3, Kostenvorteil 1/3. [Labreport](../../SCIENCE_LAB/LABREPORTS/MATHEMATICS/LABREPORT_A0_BL_055_CROSS_CARRIER_RETURN_ECONOMY_001.md) |
+| A0-BL-057 · Alpha/Beta Mirror Breath | Abgeschlossen, Owner-angenommen | Exakter Komplement-Return und Empfindlichkeit gegenüber dem Cutoff. [Owner-Abschluss](../../SCIENCE_LAB/CASE_STUDIES/A0_BL_057_ALPHA_BETA_MIRROR_BREATH_2026-11-01/06_OWNER_CLOSURE_RECORD.md) |
+| A0-BL-058 · Pulse Persistence | Abgeschlossen, Owner-angenommen | Der glatte Übergang hält das Ereignis an der verschobenen Grenze. Der Test auf Persistenz an derselben Carrier-Zeit fiel negativ aus. [Owner-Abschluss](../../SCIENCE_LAB/CASE_STUDIES/A0_BL_058_PULSE_PERSISTENCE_WITHOUT_HARD_BOUNDARY_2026-11-01/06_OWNER_CLOSURE_RECORD.md) |
+| IOTA-Zündung und Machina-Phasenbus | Engineering-Umfang abgeschlossen | IOTA-UI und exakter Return sind belegt. 6×7-Port und Inside/Outside-Witness bleiben offen. Der Machina-Phasenbus ist als Display-Kopplung geschlossen. [IOTA-Receipt](A0_BOOK/results/a0-iota-guided-demonstration-freeze-2026-11-03.json) · [Machina-Receipt](A0_BOOK/results/a0-machina-shared-phase-bus-return-2026-11-03.json) |
+| A0-BL-056 · CLP-Mehransicht | Zugelassen, seit 16.11. zurückgestellt | 16/16 im technischen Preflight. Unabhängige Prüfung, semantischer Verifier und CRT-Aussagegrenze bleiben offen. [Register](../../SCIENCE_LAB/LAB_REGISTER.md#current-records) |
+| DOC-01 · Browserabnahme | Teilweise geprüft | Schmale Ansicht, Reduced Motion und leeres Ledger bleiben gemäß [Browserbeleg](#doc-01--joint-inspector-browserbeobachtung--25-oktober-2026) offen. |
+| DOC-02 · Quellenprüfsummen | Drei Meldungen erklärt; Quellenbindung weiter offen | Die zwei Story-Meldungen betreffen dieselbe Datei. Die Paper-C-Bindung in Mission Control stimmt mit dem belegten Git-Stand überein. |
+
+### DOC-02 · Drei Meldungen zu zwei Dateien
+
+| Meldung | Erwarteter SHA-256 | Lokaler SHA-256 | Beleg |
+|---|---|---|---|
+| Red Balloon · Story-Test | `07b2bdb9ac2ec4ca2af4c8798a37f24b646a2ff1e17178d0b1769690187329a7` | `0a290327211ee6337e8ee3c8b8856ef591d76c5bc1ff2deac7aac88b7262299e` | Historischer Teststand `787b02bd`. `07ec4ce6` aktualisiert die Assertions auf die CK-Horizon-Revisionsparameter. |
+| Same Carrier · Story-Test | `07b2bdb9ac2ec4ca2af4c8798a37f24b646a2ff1e17178d0b1769690187329a7` | `0a290327211ee6337e8ee3c8b8856ef591d76c5bc1ff2deac7aac88b7262299e` | Derselbe Test `a0-red-balloon-story-tests.cjs` und dieselbe Abweichung. |
+| Paper C · Draft | `bf23cc95e04823a8cc20f6c82951e74d814682d57a21d52e5775301410efe941` | `b63038947c9988f17471d0691ed424740642152b94e25a3c43607c9fecfcd37e` | Der erwartete Hash passt zu `be0d071d` und zur lokalen Remote-Referenz `origin/codex/five-h-binding`. `7484a80f` ergänzt lokal die 390°-Projektion. Mission Control verwendet bereits `be0d071d`. |
+
+Mission-Control-Currentness ist gültig. Der Navigator vergleicht bei diesen drei Einträgen weiterhin mit dem Arbeitsbaum und meldet die Abweichungen. Die historischen Prüfsummen und der lokale 390°-Nachtrag bleiben erhalten.
 
 <a id="miwa-editorial-priority-20261113"></a>
 
@@ -64,7 +92,7 @@ Routes: [MIWA master](../../SCIENCE_LAB/EXPORTS/MIWA_PINEAP_AN_DROMEDA.html) ·
 
 ## A0-BL-056 — CLP Multi-View Return
 
-**Status:** `ADMITTED OPEN / INTERNAL PRE-REVIEW COMPLETE / NOT ACTIVE`
+**Status:** `ADMITTED OPEN / OWNER_DEFERRED_2026-11-16 / INTERNAL PRE-REVIEW COMPLETE / NOT ACTIVE`
 
 **Begrenzte Forschungsfrage:** Reduziert eine vorab deklarierte, gekoppelte
 Mehransicht desselben festen endlichen C30-Quellzustands die
@@ -525,7 +553,7 @@ an active Science Lab cycle.
 | `A0-BL-021` | `CLOSED` | dynamic-boundary order dependence and confluence, including `5+1`, `5+2`, `6+1`, open-edge carriers and Angle Nodes | accepted `VALIDATED_NEGATIVE_RESULT / PATH_DEPENDENT_WITH_WITNESS`: 9 six-face histories, 100 seven-face histories and 56 typed terminal classes; the exact 7×8 position-address grid is related but not canonically identical to the 56-class quotient; [canonical Labreport](../../SCIENCE_LAB/LABREPORTS/MATHEMATICS/LABREPORT_A0_BL_021_DYNAMIC_BOUNDARY_CONFLUENCE_001.md) · [result package](../../SCIENCE_LAB/CASE_STUDIES/A0_BL_021_DYNAMIC_BOUNDARY_CONFLUENCE_2026-10-10/README.md) |
 | `A0-BL-022` | `CLOSED / OWNER_ACCEPTED 2026-10-18` | finite typed C5/C6/C30 pulse channel; O-C-O and MONAD excluded | all seven gates pass; coupled period 60, uncoupled 30, kick recovery 0/60, matched port shuffle preserves period but moves event; [canonical Labreport](../../SCIENCE_LAB/LABREPORTS/MATHEMATICS/LABREPORT_A0_BL_022_COUPLED_CHANNEL_DYNAMICS_001.md) |
 | `A0-BL-023` | `CLOSED / OWNER_ACCEPTED_BOUNDED_POSITIVE_INTERNAL_RESULT 2026-10-18` | existence of a Pascal intertwiner between hub, phase-cover and quotient carriers | the combined five-gate audit with A0-BL-051 is accepted and closed. It preserves 135 typed additions, 140 addresses and 210 relation edges, separates three generation coordinates, classifies four Return strengths and rejects five untyped identity matches. This validates the audit method, not the still-open intertwiner; [canonical Labreport](../../SCIENCE_LAB/LABREPORTS/MATHEMATICS/LABREPORT_A0_BL_023_051_PASCAL_GENERATION_RETURN_001.md) |
-| `A0-BL-024` | `RESULT_READY / INFORMATION_LOST_RESIDUAL_SUFFICIENT_AND_NO_CANONICAL_MAP / AWAITING OWNER DISPOSITION 2026-10-18` | relation between the `4 x 2 x 2 = 16` orientation product and the 106-node carrier | both noncanonical Q106→O16 maps reach 16 states, collide 90 times and return 106/106 only with conditional residuals. A matched shuffle keeps P1's fiber profile while changing 100 assignments; `gcd(4,5)=1` forbids a nontrivial C4/C5 rotation intertwiner. Primary/Replay byte-identical, verifier PASS `18/18`; [result assessment](../../SCIENCE_LAB/CASE_STUDIES/A0_BL_024_O16_Q106_STATE_RELATION_2026-10-18/02_RESULT_ASSESSMENT.md) |
+| `A0-BL-024` | `CLOSED / OWNER_ACCEPTED_INFORMATION_LOSS_NONCANONICAL_MAP_INTERNAL_RESULT_2026-10-18` | relation between the `4 x 2 x 2 = 16` orientation product and the 106-node carrier | both noncanonical Q106→O16 maps reach 16 states, collide 90 times and return 106/106 only with conditional residuals. A matched shuffle keeps P1's fiber profile while changing 100 assignments; `gcd(4,5)=1` forbids a nontrivial C4/C5 rotation intertwiner. Primary/Replay byte-identical, verifier PASS `18/18`; [result assessment](../../SCIENCE_LAB/CASE_STUDIES/A0_BL_024_O16_Q106_STATE_RELATION_2026-10-18/02_RESULT_ASSESSMENT.md) · [Owner closure](../../SCIENCE_LAB/CASE_STUDIES/A0_BL_024_O16_Q106_STATE_RELATION_2026-10-18/06_OWNER_CLOSURE_RECORD.md) |
 | `A0-BL-025` | `CLOSED / OWNER_ACCEPTED_BOUNDED_POSITIVE_INTERNAL_RESULT 2026-10-18` | general Grid–Fold–Channel and local-unit-to-surface specification; admitted SCC-003 continuation tested whether the compatible Pascal seam becomes a useful typed zipper/channel | locked C0–C4 cycle returns `PASS_BOUNDED_TYPED_SEAM_ADVANTAGE`: typed seam plus conditional residual reconstructs `140/140` source incidences through 106 addresses at `7.535714` mean bits versus raw fixed 8; quotient without residual returns `106/140`; arbitrary matched gluing mixes 30 levels; D5 and 60 inverse seam transitions pass. Primary/Replay byte-identical, verifier 20/20; Owner accepted the bounded internal result. Physical flow, historical offsets, Riemann mapping, Human utility, universal architecture and publication remain unestablished; [canonical Labreport](../../SCIENCE_LAB/LABREPORTS/MATHEMATICS/LABREPORT_A0_BL_025_TYPED_SEAM_CHANNEL_UTILITY_001.md) · [Owner closure](../../SCIENCE_LAB/CASE_STUDIES/A0_BL_025_TYPED_SEAM_CHANNEL_UTILITY_2026-10-18/06_OWNER_CLOSURE_RECORD.md) |
 | `A0-BL-045` | `CLOSED` | Pascal-to-Fibonacci transfer, double-pentagon `Q'`, cylinder/Möbius seam fork and Pascal-pyramid pillar distances | Owner-accepted bounded classification: the same `Q^5`, trace `11` and determinant `-1` occur on both strip quotients, so topology is underdetermined. `Q^10` and `Q^5 direct-sum Q^5` do not return; only the explicitly typed bridge satisfies `(Q'_epsilon)^2=epsilon I`. `J_z` preserves pillar distances, whereas `Q'_epsilon` is non-orthogonal (`||Q'e_1||^2=89`). The `+18%` marker remains undefined; [canonical Labreport](../../SCIENCE_LAB/LABREPORTS/MATHEMATICS/LABREPORT_A0_BL_045_PASCAL_Q5_RETURN_FORK_001.md) |
 | `A0-BL-046` | `CLOSED / OWNER_ACCEPTED_UNDERDETERMINED_RECONSTRUCTION 2026-10-18` | Root‑Room 537 coordinate reconstruction | frozen `ATT-008` arithmetic passes, but duplicate `57` anchors are 519.008670 px apart; no declared embedding is control-selective. [canonical Labreport](../../SCIENCE_LAB/LABREPORTS/MATHEMATICS/LABREPORT_A0_BL_046_ROOT_ROOM_537_RECONSTRUCTION_001.md) |
@@ -845,7 +873,7 @@ Backlog-Identitäten:
 | Bestehende Route | Status | Geparkter Rest |
 |---|---|---|
 | `A0-BL-022` | `ADMISSION_REQUIRED` | reale Gegenrotation `2:3` / `4:3:2`, `4:4:0`-Varianten, Kanalfluss und gekoppelter Update-Mechanismus |
-| `A0-BL-024`, `A0-BL-025` | `ADMITTED OPEN / CLOSED` | `A0-BL-024` ist als zweites nichtaktives Paket eingefroren; `A0-BL-025` besitzt einen Owner-angenommenen begrenzten positiven SCC-003-Nutzenbefund. Beide bewahren die Nichtidentität der Träger und erzeugen keine allgemeine oder physische Grid–Fold–Channel-Kopplung |
+| `A0-BL-024`, `A0-BL-025` | `CLOSED / CLOSED` | Der frühere Stand von `A0-BL-024` wurde durch den Owner-Abschluss vom 18.10. abgelöst; `A0-BL-025` besitzt einen Owner-angenommenen begrenzten positiven SCC-003-Nutzenbefund. Beide bewahren die Nichtidentität der Träger und erzeugen keine allgemeine oder physische Grid–Fold–Channel-Kopplung |
 | `A0-BL-033` | `PARKED` | zusätzliche Fenster, Pins, lila Doppelschatten und weitere Perspektiv-/Ihara-Ansichten; nur mit Quellenpfad und Non-Claim-Caption |
 | `A0-BL-036` | `BOUND` | weitere M7-Rasterfamilien jenseits der vier implementierten Views; keine Bedeutungsübertragung aus dem Dürer-`Sigma34` |
 | `A0-BL-037`, `A0-BL-045` | `PREPARE / CLOSED` | Möbius Starwheel, `1.21`, Fibonacci-Ringe, Cylinder/Double-Body und Return als Relation; keine Identität der Träger |
