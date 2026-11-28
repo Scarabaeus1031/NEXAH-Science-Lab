@@ -47,7 +47,7 @@ function element(){return{value:'0',hidden:true,textContent:'',style:{},dataset:
 const html=fs.readFileSync(path.join(__dirname,'assets/game-of-worlds-play/numbers/index.html'),'utf8');for(const m of html.matchAll(/id="([^"]+)"/g))nodes[m[1]]=element();
 for(const m of html.matchAll(/(?:href|src)="([^"#]+)"/g))ok(fs.existsSync(path.resolve(__dirname,'assets/game-of-worlds-play/numbers',decodeURIComponent(m[1].split('?')[0]))),'number dependencies exist '+m[1]);
 const clockCenter = element();
-const clockRings = new Map([24, 408, 432, 360, 57].map(modulus => {
+const clockRings = new Map([24, 408, 432, 360, 390, 57].map(modulus => {
   const marker = element();
   return [`[data-clock-mod="${modulus}"]`, {...element(), querySelector: () => marker}];
 }));
@@ -65,10 +65,10 @@ const breathBox={window:{}};vm.runInNewContext(fs.readFileSync(path.resolve(__di
 const box={A0TrinityLens:require('./a0-trinity-lens.js'),NEXAH_BREATH_MODEL:breathBox.window.NEXAH_BREATH_MODEL,A0ConDaoPhase:require('./a0-con-dao-phase.js'),A0NumberParallel:require('./a0-number-parallel-model.js'),A0NumberParallelView:{mount:()=>({render(){}})},A0LayeredPentagonScene:require('./a0-layered-pentagon-scene.js'),A0GameOfNumbers:M,A0SpatialReaderPrimitives:P,document,parent,devicePixelRatio:1,matchMedia:()=>({matches:false}),addEventListener:(t,f)=>listeners[t]=f,setInterval:fn=>{const id=timerId++;timers.set(id,fn);return id},clearInterval:id=>timers.delete(id),requestAnimationFrame:fn=>{const id=rafId++;rafs.set(id,fn);return id},cancelAnimationFrame:id=>rafs.delete(id),Blob:class{constructor(parts){this.parts=parts}},URL:{createObjectURL:b=>{exported=JSON.parse(b.parts[0]);return'blob:numbers'},revokeObjectURL(){}},setTimeout:fn=>fn()};box.window=box;
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'a0-game-of-numbers.js'),'utf8'),box);
 const clockRests = () => [...clockRings.values()].map(ring => ring.dataset.clockRest).join(',');
-ok(clockCenter.textContent === 0 && clockRests() === '0,0,0,0,0', 'Clock Address starts on the current step');
+ok(clockCenter.textContent === 0 && clockRests() === '0,0,0,0,0,0', 'Clock Address starts on the current step');
 nodes.wheelClockAddressSource.value = '1836';
 nodes.wheelClockAddressSource.events.change();
-ok(clockCenter.textContent === 1836 && clockRests() === '12,204,108,36,12', 'Fixed Clock Address restores all five residues');
+ok(clockCenter.textContent === 1836 && clockRests() === '12,204,108,36,276,12', 'Fixed Clock Address restores all six residues');
 for (const [address, rest57, rest19] of [['3656', 8, 8], ['3565', 31, 12]]) {
   nodes.wheelClockAddressSource.value = address;
   nodes.wheelClockAddressSource.events.change();
@@ -77,9 +77,18 @@ for (const [address, rest57, rest19] of [['3656', 8, 8], ['3565', 31, 12]]) {
     nodes.wheelClockAddressComparison.textContent.endsWith(`Rest ${rest57} → ${rest19}`),
   'Clock Address shows the exact Mod 57 to Mod 19 comparison for ' + address);
 }
+for (const [address, rest390, angle] of [[390, 0, 30], [780, 0, 60], [4680, 0, 0], [41616, 276, 216]]) {
+  nodes.wheelClockAddressSource.value = String(address);
+  nodes.wheelClockAddressSource.events.change();
+  ok(clockCenter.textContent === address &&
+    clockRings.get('[data-clock-mod="390"]').dataset.clockRest === String(rest390) &&
+    clockRings.get('[data-clock-mod="360"]').dataset.clockRest === String(angle) &&
+    nodes.wheelClockAddressValues.innerHTML.includes(' · ' + angle + '°</small>'),
+    'Clock Address keeps the mod 390 rest and the mod 360 angle at ' + address);
+}
 nodes.wheelClockAddressSource.value = 'step';
 nodes.wheelClockAddressSource.events.change();
-ok(clockCenter.textContent === 0 && clockRests() === '0,0,0,0,0' &&
+ok(clockCenter.textContent === 0 && clockRests() === '0,0,0,0,0,0' &&
   nodes.wheelClockAddressComparison.hidden, 'Returning to step mode restores the current step');
 const ui=box.GameOfNumbersView;function command(action,value,from=parent){listeners.message({source:from,data:{type:'worlds-play-command',action,value}})}function tick(){[...timers.values()].forEach(fn=>fn())}function draw(){const callbacks=[...rafs.values()];rafs.clear();callbacks.forEach(fn=>fn(100))}
 ok(ui.snapshot().config.world==='euler'&&timers.size===0,'Euler ready without autoplay');draw();

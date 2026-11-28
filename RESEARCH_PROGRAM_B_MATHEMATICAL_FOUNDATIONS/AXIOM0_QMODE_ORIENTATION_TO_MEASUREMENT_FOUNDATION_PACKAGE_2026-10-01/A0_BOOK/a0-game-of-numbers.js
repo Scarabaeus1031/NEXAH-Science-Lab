@@ -21,7 +21,7 @@
   const lokiResume = $('wheelLokiResume');
   const lokiControls = $('wheelLokiControls');
   const clockAddressSource = $('wheelClockAddressSource');
-  const clockAddressModuli = [24, 408, 432, 360, 57];
+  const clockAddressModuli = [24, 408, 432, 360, 390, 57];
   const clockAddressExamples = new Set(['3656', '3565']);
   let lokiBeatStep = null;
   let lokiHold = null;
@@ -30,15 +30,15 @@
     return [center + radius * Math.cos(angle), center + radius * Math.sin(angle)];
   }
   function clockRingRadius(index) {
-    return 32 + index * 17;
+    return 32 + index * 14;
   }
   function initClockAddress() {
     const dial = $('wheelClockAddressRings');
     if (!dial) return;
     dial.innerHTML = clockAddressModuli.map((modulus, i) => {
       const radius = clockRingRadius(i);
-      const divisions = modulus === 57 ? 57 : 24;
-      const majorEvery = modulus === 57 ? 19 : 6;
+      const divisions = modulus === 57 ? 57 : modulus === 390 ? 13 : 24;
+      const majorEvery = modulus === 57 ? 19 : modulus === 390 ? 13 : 6;
       const ticks = Array.from({length: divisions}, (_, i) => {
         const [x1, y1] = dialPoint(110, radius, i / divisions);
         const [x2, y2] = dialPoint(110, radius - (i % majorEvery === 0 ? 5 : 2), i / divisions);
@@ -70,7 +70,7 @@
       let a = modulus, b = remainder;
       while (b) [a, b] = [b, a % b];
       const phase = remainder === 0 ? '0' : `${remainder / a}/${modulus / a}`;
-      return `<li data-clock-row="${modulus}"><b>Mod ${modulus}</b> <span>${number} = ${Math.floor(number / modulus)} × ${modulus} + ${remainder}</span> <small>Phase ${phase}</small></li>`;
+      return `<li data-clock-row="${modulus}"><b>Mod ${modulus}</b> <span>${number} = ${Math.floor(number / modulus)} × ${modulus} + ${remainder}</span> <small>Phase ${phase}${modulus === 360 ? ` · ${remainder}°` : ''}</small></li>`;
     }).join('');
     const comparing = clockAddressExamples.has(clockAddressSource.value);
     const comparison = $('wheelClockAddressComparison');
