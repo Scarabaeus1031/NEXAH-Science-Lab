@@ -306,7 +306,22 @@
             </select>
           </p>
           <p><output id="ieee-gh-60-result" for="ieee-gh-60-k" aria-live="polite" aria-atomic="true">Loops 11 · C ≈ 0,063132 · Klasse CCC</output></p>
-          <p>Die Klasse folgt aus Loopzahl und Kopplungsmaß <code>C</code>. Die Zuordnung von GH₁ bis GH₄ im Doppelrad bleibt offen. <a href="https://github.com/Scarabaeus1031/NEXAH/blob/5e72c4862ce526877b327fa01ce5bb12b3262a95/APPLICATIONS/power_systems/stability_field_dynamics/ieee_test_cases/outputs/v34_physical_coupling.csv">NEXAH Core · V34‑CSV →</a></p>
+          <p>Die Klasse folgt aus Loopzahl und Kopplungsmaß <code>C</code>. Die Zuordnung von GH₁ bis GH₄ im Doppelrad bleibt offen. <a href="https://github.com/Scarabaeus1031/NEXAH/blob/5e72c4862ce526877b327fa01ce5bb12b3262a95/APPLICATIONS/power_systems/stability_field_dynamics/ieee_test_cases/outputs/v34_physical_coupling.csv">NEXAH Core · V34‑CSV →</a> · <a href="#observer-v-ieee-gh-90-comparison">90°‑Rastervergleich →</a></p>
+        </section>
+        <section class="k-quaternion-demo" id="observer-v-ieee-gh-90-comparison" aria-labelledby="observerVIeeeGh90Title">
+          <h4 id="observerVIeeeGh90Title">Observer V und IEEE‑14 bei 90°</h4>
+          <p>Bei gemeinsamer Nullrichtung ist <strong>90°</strong> der erste gemeinsame Winkel nach dem Start. Im 18°‑Raster von Observer V sind es <code>5 × 18° = 90°</code>, im 15°‑Raster des IEEE‑Scans <code>6 × 15° = 90°</code>.</p>
+          <table class="read-table">
+            <caption>Archivierter IEEE‑14‑Scan V34 bei <code>t = 6</code> und Lastfaktor <code>1,0</code></caption>
+            <thead><tr><th scope="col">k</th><th scope="col">Loops</th><th scope="col">C (gerundet)</th><th scope="col">Klasse</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1,0</th><td>7</td><td>0,048894</td><td>CCC</td></tr>
+              <tr><th scope="row">1,5</th><td>5</td><td>0,039903</td><td>CCC</td></tr>
+              <tr><th scope="row">2,0</th><td>3</td><td>0,024047</td><td>GH</td></tr>
+            </tbody>
+          </table>
+          <p>Bei 90° liefert der IEEE‑Scan je nach <code>k</code> CCC oder GH. Die Zuordnung von GH₁ bis GH₄ im Doppelrad bleibt offen.</p>
+          <p><a href="assets/a0-field-notes/index.html#note-63">Observer V in den Field Notes →</a> · <a href="A0_HELIX_VIEW_ADAPTER.html#helix-strand-directions">RDMH‑Helix · Strangrichtungen →</a> · <a href="https://github.com/Scarabaeus1031/NEXAH/blob/5e72c4862ce526877b327fa01ce5bb12b3262a95/APPLICATIONS/power_systems/stability_field_dynamics/ieee_test_cases/outputs/v34_physical_coupling.csv">NEXAH Core · V34‑CSV →</a></p>
         </section>
         <p><strong>24K‑Gegenprobe · Umlauf und GH‑Anker.</strong> Bei <code>24K = 360°</code> schließt der <a href="assets/a0-field-notes/index.html#vv8-j-title">VV₈‑Umlauf</a> an seiner Startadresse. In der GH‑Probe führen <code>Engage</code> und <code>Technical</code> bei gleichem Zählerstand zur gemeinsamen Ansicht <code>Release</code>. Der Zählerstand allein lässt beide Anker zu. Mit vollständigem Receipt und passendem Rücklaufschlüssel stellt das <a href="A0_NUMBERMAGICK_GRID_RESEARCH.html#ghReturnGateTitle">GH Return Gate</a> jeweils den eigenen Anker wieder her. Einen vertauschten Schlüssel weist es als <code>WRONG_KEY</code> ab.</p>
         <p><strong>Quaternionen‑Vergleich · 360° / 720°.</strong> Bei einer Drehung um eine feste Achse ist die sichtbare räumliche Orientierung nach <code>360°</code> wieder dieselbe. Auf der durchgehenden Quaternionenspur ist dann <code>q(2π) = −1</code>. Erst nach <code>720°</code> erreicht sie wieder ihren Anfangszustand <code>q(4π) = +1</code>. <a href="https://github.com/Scarabaeus1033/NEXAH-CODEX/blob/9672801b83aa484bcec97161bfc8ac419d5e2fd3/SYSTEM_1_MATHEMATICA/Hermetic_Pythagoras_Model/GEOMETRIA%20NOVA%20%C2%B7%20Part%20VII%20%E2%80%94%20Quaternionic%20Resonance%20%26%20Retrograde%20Proofs/README.md#L49-L54">Geometria Nova VII · historischer Bezug →</a></p>
