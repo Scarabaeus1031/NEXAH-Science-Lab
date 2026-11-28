@@ -2221,6 +2221,25 @@
           </div>
           <div class="s3-extension-boundary"><b>BOUNDARY:</b> the six states and three reversal pairs reuse the audited TripleSix <code>S₃ → {A,B,C}×C₂</code> state address. This is not a direct-product group identity. Repunit squaring and word-level mirror closure are distinct maps; their outputs coincide here exactly.</div>
         </section>
+        <section class="body-route-bench" id="tripleSixCcOpcs" aria-labelledby="ccOpcsTitle">
+          <h3 id="ccOpcsTitle">CC / OPCS · 18 Zustände, dieselbe Ausgabe</h3>
+          <p>Die sechs TripleSix‑Wörter werden als Ziffern gelesen. Jedes Wort hat drei Ansichten: Summe, Produkt und digitale Wurzel.</p>
+          <div class="family-controls" style="display:flex;flex-wrap:wrap;gap:12px">
+            <label>Wort <select id="ccOpcsWord"></select></label>
+            <label>Ansicht <select id="ccOpcsView"></select></label>
+            <label><input id="ccOpcsKeepWord" type="checkbox" checked> Wort behalten</label>
+            <label><input id="ccOpcsKeepView" type="checkbox" checked> Ansicht behalten</label>
+          </div>
+          <p>Ausgabe <strong id="ccOpcsValue"></strong></p>
+          <p id="ccOpcsReturn" role="status"></p>
+          <p id="ccOpcsCandidates"></p>
+          <div class="body-route-actions">
+            <button id="ccOpcsAudit" type="button">Alle 18 Zustände prüfen</button>
+            <output id="ccOpcsAuditResult" aria-live="polite"></output>
+          </div>
+          <p><strong>Prime Carrier</strong> · <code id="ccOpcsPrime"></code><br><small id="ccOpcsResidue"></small></p>
+          <p>λ/ISO und K‑Regel bleiben offen.</p>
+        </section>
         <section class="body-route-bench" id="tripleSixReturnWalk" aria-labelledby="s3WalkTitle">
           <h3 id="s3WalkTitle">TripleSix · Quelle → Schnitt → Return</h3>
           <p>Ein vollständiger lokaler Lesegang auf dem vorhandenen S₃-Register. Ein Klick auf die sechs Registerzustände oben übernimmt das Quellwort hier. Ziffern sind Positionssymbole, keine Integerrechnung.</p>
@@ -3613,6 +3632,7 @@
 <script src="a0-mask-elastic-links.js?rev=20261020-r1"></script>
 <script src="a0-mask-observer-view.js?rev=20261020-clock-r1"></script>
 <script src="a0-triplesix-return-walk.js?rev=20261020-r1"></script>
+<script src="a0-triplesix-cc-opcs.js"></script>
 <script src="a0-bench-perspective-deck.js?rev=20261020-r1"></script>
 <script src="a0-caro-orientation-modes.js?rev=20261020-r1"></script>
 <script src="a0-pascal-aperture-bridge.js?rev=20261020-r1"></script>
