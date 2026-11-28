@@ -1022,6 +1022,28 @@
     }
   }
 
+  function wheelClockProbeAddress(step) {
+    const period = mod19Period * eighthsPerSevenBar;
+    const residue = step % mod19Period;
+    const beat = step % eighthsPerSevenBar;
+    const cycle = Math.floor(step / period);
+    // 3 is the inverse of 19 modulo 7.
+    const offset = ((beat - residue) * 3 % eighthsPerSevenBar + eighthsPerSevenBar) % eighthsPerSevenBar;
+    return { residue, beat, cycle, returned: cycle * period + residue + mod19Period * offset };
+  }
+
+  function renderWheelMuXOn() {
+    const side = $('wheelMuXOnSource').value;
+    const carriedSide = $('wheelMuXOnKeepSide').checked ? side : null;
+    const candidates = ['U', 'O'].filter(source => carriedSide === null || source === carriedSide);
+    const { returned, residue, beat, cycle } = wheelClockProbeAddress(Number($('wheelMuXOnStep').value));
+    const returnLabel = candidates.length === 1
+      ? `Eindeutiger Rücklauf zu ${candidates[0]}`
+      : `Mehrdeutiger Rücklauf · Quellen ${candidates.join(' und ')}`;
+    $('wheelMuXOnResult').textContent =
+      `${side} → X · √5 · Schritt ${returned} · Rest ${residue} · Achtel ${beat + 1}/7 · Umlauf ${cycle} · Kennung ${carriedSide ?? 'fehlt'} · ${returnLabel}`;
+  }
+
   function resetWheelMod19Return() {
     const status = $('wheelMod19ReturnStatus');
     status.dataset.return = 'false';
@@ -1812,6 +1834,10 @@
       refreshNumberSync();
     });
     $('wheelMod19CompareJump').addEventListener('click', () => jumpToMod19Comparison(allReturnEighths));
+    $('wheelMuXOnSource').addEventListener('change', renderWheelMuXOn);
+    $('wheelMuXOnStep').addEventListener('change', renderWheelMuXOn);
+    $('wheelMuXOnKeepSide').addEventListener('change', renderWheelMuXOn);
+    renderWheelMuXOn();
     $('wheelMod19ReturnJump').addEventListener('click', () => {
       stopWheelBeat();
       armedBackloopReturn = mod19JointReturnEighths;
