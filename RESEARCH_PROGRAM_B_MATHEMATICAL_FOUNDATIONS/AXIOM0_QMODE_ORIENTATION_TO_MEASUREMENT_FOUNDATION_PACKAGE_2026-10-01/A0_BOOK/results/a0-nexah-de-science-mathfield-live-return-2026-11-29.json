@@ -1,0 +1,46 @@
+{
+  "schema": "nexah.a0-public-export-live-return.v1",
+  "date": "2026-11-29",
+  "status": "DEPLOYED_AND_LIVE_VERIFIED",
+  "public_house": "https://nexah.de/",
+  "source_authority": {
+    "repository": "NEXAH-Science-Lab",
+    "branch": "codex/five-h-binding",
+    "revision": "c3ca3bcee9c1063a44a5ae02a782894038f0f09a",
+    "path": "RESEARCH_PROGRAM_B_MATHEMATICAL_FOUNDATIONS/AXIOM0_QMODE_ORIENTATION_TO_MEASUREMENT_FOUNDATION_PACKAGE_2026-10-01/A0_BOOK/"
+  },
+  "channel_implementation": {
+    "repository": "NEXAH-Experience",
+    "revision": "18f938f52443c528619a26b7478a168025c88920",
+    "deployment_target": "OVH production www",
+    "method": "Scoped A0 SFTP overlay after full production snapshot",
+    "rollback_backup": "40 EXPERIENCE PRODUCTION/NEXAH deployment backups/2026-11-29_before-a0-science-mathfield.wBQWqfBa"
+  },
+  "checks": {
+    "experience_tests": "108/108 PASS",
+    "astro": "0 errors / 0 warnings / 0 hints",
+    "a0_pages": 18,
+    "a0_files": 236,
+    "composed_html_link_check": "252 pages / PASS",
+    "composed_a0_reachability": "18/18",
+    "overlay_export": "PASS",
+    "remote_export_manifest_sha256": "6305afd541825b9b4dc94d1abed5a61931bdd187bdf4bdb1379258031f368e61",
+    "uploaded_files": 58,
+    "updated_public_files_https_exact": 57,
+    "homepage_unchanged": true,
+    "www_redirect": "Single HTTPS redirect to apex for A0 Science and MathField; deployed bytes match"
+  },
+  "live_sha256": {
+    "https://nexah.de/A0_SCIENCE.html": "c9246066ff882a5a84c87a7b8d9f6bc4ab30791d36ab58158df2790a20979038",
+    "https://nexah.de/A0_MATHEMATICAL_JOINTS.html": "28d30d3d53615c957cd26e39268318a72b480fb71a5bc2595e9816f7c477d51d"
+  },
+  "authority_effect": {
+    "new_identities": 0,
+    "new_relations": 0,
+    "new_aliases": 0,
+    "study": 0,
+    "finding": 0,
+    "claim_ceiling_change": 0,
+    "experience_projection_release": 1
+  }
+}
