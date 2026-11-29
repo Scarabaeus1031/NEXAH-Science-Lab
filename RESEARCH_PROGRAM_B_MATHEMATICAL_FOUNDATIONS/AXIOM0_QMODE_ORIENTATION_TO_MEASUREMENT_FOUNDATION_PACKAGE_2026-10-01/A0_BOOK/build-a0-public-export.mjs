@@ -41,10 +41,12 @@ function stripPrivateShell(html) {
 }
 
 function rebaseSourceLinks(html, fromFile) {
-  return html.replace(/href\s*=\s*(["'])([^"']+)\1/gi, (whole, quote, raw) => {
-    if (!raw.startsWith("../")) return whole;
-    return 'aria-disabled="true" data-public-boundary="source-not-exported"';
-  });
+  return html
+    .replace(/(<a\b[^>]*?)\s+data-a0-internal-source\s+href\s*=\s*(["'])[^"']+\2/gi, '$1 aria-disabled="true" data-public-boundary="source-not-exported"')
+    .replace(/href\s*=\s*(["'])([^"']+)\1/gi, (whole, quote, raw) => {
+      if (!raw.startsWith("../")) return whole;
+      return 'aria-disabled="true" data-public-boundary="source-not-exported"';
+    });
 }
 
 function projectHtmlLinks(html, fromFile) {
@@ -100,7 +102,7 @@ function applyPublicContentBoundary(html, relative) {
       .replace(/<title>[^<]*A0 Science[^<]*<\/title>/i, "<title>A0 Science · Forschungsstand und Arbeitsraum</title>")
       .replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="Öffentliche, source-bound A0-Science-Lesefassung: Forschungsstand, Evidenzgrenzen und Review-Gates.">')
       .replace(/\s*<aside class="stage-strip"[\s\S]*?<\/aside>/i, "")
-      .replace(/Internal Science Reader · Owner Staging · \d{2}\.\d{2}\.2026/g, "A0 Science · öffentlicher Forschungs- und Quellenraum")
+      .replace(/(<div class="eyebrow">)(?:A0 Science · Interne Lesefassung|Internal Science Reader · Owner Staging · \d{2}\.\d{2}\.2026)(<\/div>)/, "$1A0 Science · öffentlicher Forschungs- und Quellenraum$2")
       .replace(/zum internen A0-Science-Stand/g, "zum öffentlichen A0-Science-Stand")
       .replace(/<span>Owner staging<\/span>/gi, "<span>Source-bound</span>")
       .replace(/<strong>Internal · no public release<\/strong>/gi, "<strong>Public Science projection · claim-bounded</strong>")
