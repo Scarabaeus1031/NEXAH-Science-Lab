@@ -1,3 +1,11 @@
+.observer-language {
+  display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; margin: 0 0 12px;
+}
+.observer-language a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 4px 12px;
+  color: #12576b; background: #f2f7f8; border: 1px solid #9ebfc4; font-weight: 700;
+}
+.observer-language a[aria-current="true"] { color: #fff; background: #183a49; }
 .observer-tour-next {
   display: inline-block; padding: 8px 12px; border: 1px solid #9ebfc4; background: #e7f4f4;
   color: #12576b; font-size: .86rem; font-weight: 750; text-underline-offset: .2em;

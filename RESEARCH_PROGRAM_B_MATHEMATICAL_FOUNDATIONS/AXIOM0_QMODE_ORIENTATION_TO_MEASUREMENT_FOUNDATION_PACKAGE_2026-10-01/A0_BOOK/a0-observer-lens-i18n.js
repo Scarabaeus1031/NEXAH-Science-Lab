@@ -1,12 +1,194 @@
 (() => {
   "use strict";
 
-  const language = new URLSearchParams(window.location.search).get("lang");
-  if (language !== "en") return;
+  const language = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "de";
+  document.documentElement.lang = language;
 
-  document.documentElement.lang = "en";
+  function updateLanguageLinks() {
+    document.querySelectorAll("a[data-observer-language]").forEach(link => {
+      const destination = new URL(window.location.href);
+      const targetLanguage = link.dataset.observerLanguage;
+      destination.searchParams.set("lang", targetLanguage);
+      link.href = destination.href;
+      if (targetLanguage === language) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  updateLanguageLinks();
+  window.addEventListener("hashchange", updateLanguageLinks);
 
-  const translations = [
+  const german = [
+    ["Newton / Leibniz / Goethe Observer Lens · A0", "Newton / Leibniz / Goethe · Observer Lens · A0"],
+    ["Three distinct lenses · one declared comparison pivot", "Drei Perspektiven · ein gemeinsamer Vergleichspunkt"],
+    ["Public source-bound instrument · claim-bounded", "Öffentliches Instrument mit ausgewiesenen Grenzen"],
+    ["Der Observer hält den Vergleichspunkt — er verbindet die drei Fenster, ohne ihre Aussagen gleichzusetzen.", "Der Beobachter hält den Vergleichspunkt und betrachtet die drei Fenster mit ihren jeweils eigenen Aussagen."],
+    ["Observer β", "Beobachter β"],
+    ["Observer ↔ LEFT", "Beobachter ↔ links"],
+    ["Observer ↔ RIGHT", "Beobachter ↔ rechts"],
+    ["Geometry overlay", "Geometrie einblenden"],
+    ["Boundary · light → dark", "Kante · hell → dunkel"],
+    ["Boundary · dark → light", "Kante · dunkel → hell"],
+    ["Sweep α", "Winkel α durchlaufen"],
+    ["Typed coordinate", "Koordinaten und Einheiten"],
+    ["Angle presets", "Vorgewählte Winkel"],
+    ["Finite overlays", "Endliche Geometrie"],
+    ["Spectral bands", "Spektralbänder"],
+    ["Relational frequency", "Frequenz der Überlagerung"],
+    ["Boundary gain", "Kontrastverstärkung"],
+    ["Observer offset", "Versatz des Beobachters"],
+    ["Bandlängen und Ringradien sind logarithmische Anzeigen; Sternwinkel sind schematische Layoutkoordinaten.", "Bandlängen und Ringradien werden logarithmisch dargestellt. Die Sternwinkel dienen der Anordnung."],
+    ["Drei Lichtquellen, ein Beobachter", "Drei Lichtwege, ein Beobachter"],
+    ["TOUR II COMPLETE · RETURN", "Tour II abgeschlossen · Rückkehr"],
+    ["ADDR28 TOUR COMPLETE · RETURN", "Tour III abgeschlossen · Rückkehr"],
+    ["THREE WINDOWS", "Drei Fenster"],
+    ["VERTICAL SOURCE", "Quelle im Vertikalschnitt"],
+    ["FOLD BELOW", "Faltung weiter unten"],
+    ["RETURN BELOW", "Rückkehr weiter unten"],
+    ["PYRAMID BREATH / α SWEEP", "Pyramidenbewegung / Winkel α"],
+    ["MOON ARRIVAL", "Ankunft vom Mond"],
+    ["ONE RECEIVING BOUNDARY", "Gemeinsamer Empfang"],
+    ["KILOMETRE", "Kilometer"],
+    ["INTERNATIONAL MILE", "Internationale Meile"],
+    ["DECLARED CUBIT", "Festgelegte Elle"],
+    ["STAR MAP", "Sternkarte"],
+    ["TOUR SONIFICATION", "Klangspur der Tour"],
+    ["ADDRESS RETURNED · PERSPECTIVE REMAINS · HOW DO I FEEL THE SKY?", "Die Adresse kehrt zurück. Die Perspektive bleibt."],
+    ["fixed anchor", "Fester Vergleichspunkt"],
+    ["STEP", "Schritt"],
+    ["STATION", "Station"],
+    ["ORIENTATION", "Orientierung"],
+    ["ADDRESS", "Adresse"],
+    ["STEP BACK", "Schritt zurück"],
+    ["PLAY 20", "20 Schritte abspielen"],
+    ["PROLOGUE 00 · THREE WINDOWS · ONE OBSERVER", "Drei Fenster · ein Beobachter"],
+    ["TOUR I · OBSERVER LENS", "Tour I · Observer Lens"],
+    ["Three-window observer lens", "Drei Ansichten zum Vergleich"],
+    ["HOW TO READ THE LENS · THREE DISTINCT CONTRACTS", "Drei Perspektiven im Vergleich"],
+    ["Standard optics lane", "Spektrale Zerlegung"],
+    ["Relational order lens", "Ordnung durch Beziehungen"],
+    ["Historical observer lane", "Farbe und Beobachtung"],
+    ["Newton: geordnete Zerlegung", "Newton · Geordnete Zerlegung"],
+    ["Leibniz: Differenz ohne Trennung", "Leibniz · Differenz ohne Trennung"],
+    ["Goethe: Farbe an der Grenze", "Goethe · Farbe an der Grenze"],
+    ["Five stations.", "Fünf Stationen."],
+    ["Four orientations.", "Vier Orientierungen."],
+    ["One return.", "Eine Rückkehr."],
+    ["01 · EXACT FINITE LEDGER", "01 · Zwanzig Zustandsadressen"],
+    ["02 · FOLD / COUNTERFACE", "02 · Faltung und Gegenansicht"],
+    ["03 · EPILOG · OPEN CUBE", "03 · Epilog am offenen Würfel"],
+    ["IOTA WHEEL", "Iota Wheel"],
+    ["FOUNDATION 01 · LIGHT-TIME × MEASUREMENT GRID · SOURCE-BOUND HUMAN VIEW", "Grundlage 01 · Lichtlaufzeit und Messraster"],
+    ["FOUNDATION 02 · FLOW OF LIGHT · PHASE / PROJECTION / APERTURE / RETURN", "Grundlage 02 · Vom Messwert zur Adresse"],
+    ["HANDOFF 00 → 01 · APPEARANCE → MEASUREMENT", "Von der Erscheinung zur Messung"],
+    ["HANDOFF 01 → 02 · MEASUREMENT → TYPED ADDRESS", "Von der Messgröße zur Adresse"],
+    ["HOW TO READ FOUNDATION 02 · VALUE / TYPE / ADDRESS", "Wert, Typ und Adresse"],
+    ["DEEPER WINDOW · HISTORICAL GH NUMBER CORPUS", "Historische GH-Zahlensammlung"],
+    ["NUMBER → ADDRESS → STORY · THREE SEPARATE READINGS", "Zahl, Adresse und Erzählung"],
+    ["Drei Lichtquellen. Eine Konstante. Mehrere Buchhaltungsraster.", "Drei Lichtwege. Eine Konstante. Mehrere Messraster."],
+    ["Drei Lichtquellen führen durch fünf Lesestationen.", "Drei Lichtwege führen durch fünf Lesestationen."],
+    ["GUIDED TOUR II · ONE CONSTANT / MULTIPLE ACCOUNTS", "Tour II · Eine Konstante, mehrere Messraster"],
+    ["GUIDED TOUR III · ADDR28 ONLY", "Tour III · Zahlencodierung mit ADDR28"],
+    ["Guided Tour II", "Geführte Tour II"],
+    ["Guided Tour III ADDR28", "Geführte Tour III · ADDR28"],
+    ["Foundation tours", "Touren zu den Grundlagen"],
+    ["II · LIGHT-TIME", "II · Lichtlaufzeit"],
+    ["III · ADDRESS", "III · Adresse"],
+    ["I · LENS", "I · Observer Lens"],
+    ["PLAY TOUR", "Tour abspielen"],
+    ["PLAY TOUR II", "Tour II abspielen"],
+    ["PAUSE TOUR II", "Tour II pausieren"],
+    ["REPLAY TOUR II", "Tour II erneut abspielen"],
+    ["PAUSE TOUR", "Tour pausieren"],
+    ["REPLAY TOUR", "Tour erneut abspielen"],
+    ["PLAY ADDR28 TOUR", "Tour III abspielen"],
+    ["PAUSE ADDR28 TOUR", "Tour III pausieren"],
+    ["REPLAY ADDR28 TOUR", "Tour III erneut abspielen"],
+    ["PLAY SCAN", "Scan abspielen"],
+    ["Play arrivals", "Ankünfte abspielen"],
+    ["CLOCK + PRISM RUNNING", "Uhr und Prisma laufen"],
+    ["ATEM → 3 FENSTER → EINZELN → RETURN", "Atem → drei Fenster → Einzelansichten → Rückkehr"],
+    ["TOUR COMPLETE · JETZT SELBST SCROLLEN UND ENTDECKEN", "Tour I abgeschlossen"],
+    ["TOUR II COMPLETE", "Tour II abgeschlossen"],
+    ["ADDR28 TOUR COMPLETE", "Tour III abgeschlossen"],
+    ["READY", "Bereit"],
+    ["RUNNING", "Läuft"],
+    ["SOURCE", "Quelle"],
+    ["RELATION", "Beziehung"],
+    ["BOUNDARY", "Grenze"],
+    ["FOLD", "Faltung"],
+    ["RETURN", "Rückkehr"],
+    ["OPEN CUBE", "Offener Würfel"],
+    ["OBSERVER", "Beobachter"],
+    ["GRIDS", "Raster"],
+    ["VIEWS", "Ansichten"],
+    ["MEASURE", "Messgröße"],
+    ["D/C GRIDS", "Weg-Zeit-Raster"],
+    ["TYPE GATE", "Typgrenze"],
+    ["PACK", "Codieren"],
+    ["arrival breath", "Ankunft der Signale"],
+    ["one receiving boundary", "gemeinsamer Empfang"],
+    ["same c · three number systems", "gleiches c · drei Einheiten"],
+    ["four projections · one dataset", "vier Ansichten · ein Datensatz"],
+    ["Moon · km · direct · bands", "Mond · km · direkt · Bänder"],
+    ["SI quantity and unit", "SI-Messgröße und Einheit"],
+    ["same t · three ledgers", "gleiche Laufzeit · drei Raster"],
+    ["unit held left", "Einheit bleibt auf der Messseite"],
+    ["six ADDR28 coordinates", "sechs ADDR28-Koordinaten"],
+    ["integer exact · unit absent", "exakte Rückkehr der Ganzzahl"],
+    ["source → observer → grids → views → return", "Quelle → Empfang → Raster → Ansichten → Rückkehr"],
+    ["measure · grids · type gate · pack · return", "Messgröße · Raster · Typgrenze · Codierung · Rückkehr"],
+    ["WINDOW / RECORD", "Fenster / Aufzeichnung"],
+    ["DISPLAY ROLE", "Rolle der Darstellung"],
+    ["FOLD / COUNTERFACE", "Faltung und Gegenansicht"],
+    ["RETURN / ADDRESS CLOSED", "Rückkehr zur Ausgangsadresse"],
+    ["Fenster, Spur und Return", "Fenster, Spur und Rückkehr"],
+    ["Mouse / Cut Scanner", "Schnittfenster-Scanner"],
+    ["Claim boundary:", "Geltungsbereich."],
+    ["CLAIM BOUNDARY:", "Geltungsbereich."],
+    ["REPLAY THE JOURNEY", "Tour I erneut abspielen"],
+    ["RETURN TO THE FOUNDATIONS", "Zu den Grundlagen"],
+    ["EXPLORE RELATED A0 INSTRUMENTS", "Weitere A0-Instrumente"],
+    ["OPEN STANDALONE BOOK →", "Buch öffnen →"],
+  ];
+  const english = [
+    ["als Vergleichsanker gehalten wird; sie ist weder sechste Station noch Zeitmessung und ersetzt den 20-Adressen-Ledger nicht. AM/PM/VM, Iota, Q°, Double Pentagon, Cube, Stage und Dusty Starry Sky sind deklarierte Interface- und Erzählrollen. Sie behaupten keine neue Optik, Kosmologie, Zeitordnung, zusätzliche Dimension oder physikalische Wirkung.", "stays fixed as the point of comparison. This display is separate from the five stations and the ledger of 20 addresses. It provides no time measurement. AM/PM/VM, Iota, Q°, Double Pentagon, Cube, Stage and Dusty Starry Sky are interface and narrative roles. These roles carry no claims about optics, cosmology, time, dimensions or physical effects."],
+    ["Newton, Leibniz und Goethe bleiben getrennte historische und erkenntnistheoretische Perspektiven. „A ≠ B · I ≠ O“ ist die deklarierte Notation dieser relationalen Vergleichslinse, kein Leibniz-Zitat und keine historische Formel.", "Newton, Leibniz and Goethe retain distinct historical perspectives and ways of asking questions. The notation “A ≠ B · I ≠ O” belongs to this comparison lens. It is neither a quotation from Leibniz nor a historical formula."],
+    ["bilden ein typisiertes Koordinatentupel; Nanometer und Grad werden nicht addiert.", "form a typed coordinate tuple. Nanometres and degrees keep their respective units."],
+    ["sind hier Rollenlabels eines endlichen", "serve as labels for roles in a finite"],
+    ["-Observer-Displays. Der Kegel ist ein Sichtfenster zum Pink Strip, kein optischer Messkegel.", " observer display. The cone is a viewing window toward the Pink Strip. It represents no calibrated optical measurement."],
+    ["sind endliche Display-Overlays mit exakt deklarierter Teilung, keine optischen, kristallographischen oder physikalischen Identitäten. Goethes Polarität steuert einen gemeinsamen kühlen beziehungsweise warmen", "are finite display overlays with declared exact subdivisions. Their scope is geometric display. Goethe’s polarity controls a shared cool or warm"],
+    ["visuellen Feldzustand", "visual field state"],
+    ["in Relation, Iota, Book und Sky; sie erzeugt keinen gemeinsamen Physikoperator. Newton und die Messgrundlagen bleiben davon neutral. Das Instrument behauptet weder, Goethes Farbenlehre ersetze Newtons Optik, noch dass das Moiré die drei Positionen physikalisch vereinheitliche. Wellenlängen-Samples, Winkel und Differenzfeld bleiben eine interaktive, nicht kalibrierte Vergleichsdarstellung. Kein E8-Bezug, keine Universalresonanz, keine neue Physik.", "in Relation, Iota, Book and Sky. This shared display state leaves Newton and the measurement foundations independent. Goethe’s colour theory, Newtonian optics and the moiré display retain separate explanatory roles. Wavelength samples, angles and the difference field form an interactive comparison without optical calibration. E8, universal resonance and claims of new physics are outside its scope."],
+    ["Lichtzeit, Typgrenze und Adresse erneut lesen.", "Revisit light travel time, the type boundary and the address."],
+    ["Diese Klappe liest vorhandene GH-/QGR-Marker in drei Schalen. Nur die innere Schale behauptet Mathematik: Dort gelten nachrechenbare Potenzen, Faktoren und Quotienten. Die mittlere Schale bewahrt historische NEXAH-Adressen. Die äußere Schale hält Sprachspuren offen, ohne daraus Physik zu machen.", "This section reads historical GH/QGR markers in three layers. The inner layer contains verifiable powers, factors and quotients. The middle layer preserves historical NEXAH addresses. The outer layer retains verbal associations as open material for interpretation."],
+    ["Exakte Arithmetik ist überprüfbar. Historische GH-/QGR-Bezeichnungen sind provenance-bound. Klangähnlichkeit, Buchstabenzerlegung, verschachtelte Grafik und Zahlen-Nähe erzeugen weder einen physikalischen Mechanismus noch eine neue Navigator-Identität oder Relation.", "Exact arithmetic is verifiable. Historical GH/QGR terms retain their source context. Similar sounds, split words, nested graphics and nearby numbers carry no claims about physical mechanisms or new Navigator identities and relations."],
+    ["Sprache", "Language"],
+    ["Drei Lichtquellen. Eine Konstante. Mehrere Buchhaltungsraster.", "Three light paths. One constant. Several measurement grids."],
+    ["Drei Lichtquellen führen durch fünf Lesestationen.", "Three light paths lead through five stages."],
+    ["Die Balken zeigen, wann der Verschluss offen ist. Die Positionen stammen aus dem A0-Modell mit Neon-Rot und 400 mm Startbrennweite. Der goldene Ring folgt einer schematischen Regel für den Objektivreflex.", "The bars show when the shutter is open. Positions come from the A0 model with neon red and an initial focal length of 400 mm. The gold ring follows a schematic rule for lens reflections."],
+    ["Ein gemeinsamer", "A shared"],
+    ["3+1-Träger", "3+1 carrier"],
+    ["führt drei gebundene Lichtwege zu einem Observer-Gate. Darunter lesen vier Projektionen denselben Datensatz:", "feeds three defined light paths to a common reception point. Four projections read the same dataset:"],
+    ["ordnet die drei Distanzrecords schematisch und", "arranges the three distance records schematically, and"],
+    ["hält die lokale Auswahlhistorie. Fünf Register verbuchen Quelle, Distanz, Laufzeit, Pfad und", "tracks the choices made here. Five registers record source, distance, travel time, path and"],
+    ["Kilometer, internationale Meile und ein ausdrücklich deklarierter", "kilometres, international miles and a defined"],
+    ["ändern nur die Zahlendarstellung — weder Strecke noch Lichtgeschwindigkeit.", "change how the numbers are expressed while keeping the distance and the speed of light fixed."],
+    ["Mess-, Observer-, Schlieren- und Echo-Grenze:", "Limits of the measurement and display."],
+    ["ist eine exakte Längeneinheit; die reale Erde–Sonne-Distanz variiert.", "is an exact unit of length. The actual Earth–Sun distance varies."],
+    ["ist eine mittlere Mondentfernung,", "is a mean lunar distance, and"],
+    ["für Sirius ist gerundet. Der Mond ist in diesem Datensatz ein Distanz- und reflektierter Lichtweg, keine eigenständige Lichtquelle. Das Observer-Gate markiert ein gemeinsames Empfangsereignis; seine Furche zwischen den Pulsen ist ein normalisierter Anzeigeabstand, kein Medium oder Widerstand. Direkte Lichtlaufzeit ist Verzögerung, nicht Echo. Nur", "for Sirius is rounded. The Moon record uses a distance and a reflected light path. The observer gate marks a shared reception event. The separation between pulses is normalized for display. Direct light travel time is a delay. Only"],
+    ["fügt einen synthetischen Weg hinzu. Bandlängen und Ringradien sind logarithmische Anzeigen; Sternwinkel sind schematische Layoutkoordinaten. Die Schlieren sind Dichte-/Nachbildlinien der Anzeige und im Trail eine lokale Bedienhistorie — kein Medium, keine Bahn, kein Photonpaket und kein gemessener Widerhall.", "adds a simulated path. Bar lengths and ring radii are logarithmic. Star angles arrange labels schematically. The streaks are display afterimages, and Trail shows the history of choices made here. They represent no medium, trajectory, photon packet or measured echo."],
+    ["Foundation 01 hat Lichtlaufzeiten in mehreren Buchhaltungsrastern verglichen. Foundation 02 hält die Physik fest und wechselt nur die Rolle derselben sichtbaren Ziffern: Aus dem SI-Wert wird am Type Gate ein einheitenloser Integer-Testträger; erst dieser wird als endliche Adresse gepackt. Die Messgröße bleibt auf ihrer Seite der Grenze.", "Tour II compared light travel times using several measurement grids. Tour III gives the same digits a new role. At the type boundary, the SI value supplies digits for a unitless integer. Only this integer is encoded as a finite address. The measured quantity stays on the measurement side."],
+    ["Quellen- und Zahlenfenster öffnen", "Open the sources and number notes"],
+    ["Die Adresse steuert die Ansicht; sie simuliert keine Lichtausbreitung.", "The address controls the view. Light propagation has its own model."],
+    ["Der SI-Wert", "The SI value"],
+    ["und der Integer", "and the integer"],
+    ["haben dieselben Ziffern, aber verschiedene Typen. Am Type Gate bleiben Einheit und SI-Typ auf der Messseite; der exakte Codec-Return rekonstruiert nur den Integer. Die ADDR28-Packung simuliert weder Ausbreitung noch Raum.", "have the same digits and distinct types. The unit and SI type stay on the measurement side of the type boundary. The codec recovers the integer exactly. ADDR28 is a finite encoding. Light propagation and physical space are outside its scope."],
+    ["Exakt sind nur die endliche Produktstruktur", "The exact statements concern the finite product structure"],
+    [", ihre 20 verschiedenen Adressen und der gemeinsame Return nach", ", its 20 distinct addresses, and the shared return after"],
+    ["Schritten. Die obere", "steps. The"],
+    ["-Leseuhr ist eine getrennte Projektion:", " reading clock above is a separate projection:"],
+    ["bezeichnet die fünf Lesestationen, während", "marks the five stages, while"],
     ["Weiter im Lesefaden", "Continue reading"],
     ["Zur Toursteuerung", "Go to the tour controls"],
     ["NEXAH · Orientierung", "NEXAH · Orientation"],
@@ -318,11 +500,22 @@
     ["öffnen", "open"]
   ];
 
-  const translate = (value) => {
-    let result = value;
-    for (const [source, target] of translations) result = result.split(source).join(target);
-    return result;
-  };
+  const pairs = language === "en" ? english : german;
+  const replacements = new Map();
+  for (const [source, target] of pairs) {
+    if (!replacements.has(source)) replacements.set(source, target);
+  }
+  const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = Array.from(replacements.keys())
+    .sort((left, right) => right.length - left.length)
+    .map(word => {
+      const before = /^[\p{L}\p{N}]/u.test(word) ? "(?<![\\p{L}\\p{N}])" : "";
+      const after = /[\p{L}\p{N}]$/u.test(word) ? "(?![\\p{L}\\p{N}])" : "";
+      return before + escape(word) + after;
+    })
+    .join("|");
+  const matches = new RegExp(pattern, "gu");
+  const translate = value => value.replace(matches, match => replacements.get(match));
 
   const translateElement = (element) => {
     if (!(element instanceof Element)) return;
@@ -361,7 +554,7 @@
 
   translateTree(document);
   observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
-  document.title = "Newton / Leibniz / Goethe Observer Lens · A0 · English";
-  document.documentElement.dataset.observerLanguage = "en";
-  window.A0ObserverLensLanguage = Object.freeze({ language: "en", projection: "source-bound" });
+  document.title = language === "en" ? "Newton / Leibniz / Goethe Observer Lens · A0 · English" : "Newton / Leibniz / Goethe · Observer Lens · A0";
+  document.documentElement.dataset.observerLanguage = language;
+  window.A0ObserverLensLanguage = Object.freeze({ language, projection: "source-bound" });
 })();
