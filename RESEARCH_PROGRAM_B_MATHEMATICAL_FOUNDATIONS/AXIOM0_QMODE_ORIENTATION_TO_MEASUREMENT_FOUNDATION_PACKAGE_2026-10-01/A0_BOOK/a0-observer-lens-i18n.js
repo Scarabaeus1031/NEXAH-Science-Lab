@@ -17,6 +17,14 @@
   updateLanguageLinks();
   window.addEventListener("hashchange", updateLanguageLinks);
 
+  const paperIndex = document.querySelector("[data-observer-paper-index]");
+  if (paperIndex) {
+    const destination = new URL(paperIndex.href);
+    destination.searchParams.set("lang", language);
+    paperIndex.href = destination.href;
+    if (language === "en") paperIndex.textContent = "Browse A0 papers ↗";
+  }
+
   const german = [
     ["Newton / Leibniz / Goethe Observer Lens · A0", "Newton / Leibniz / Goethe · Observer Lens · A0"],
     ["Three distinct lenses · one declared comparison pivot", "Drei Perspektiven · ein gemeinsamer Vergleichspunkt"],
