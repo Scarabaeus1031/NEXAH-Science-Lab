@@ -42,7 +42,16 @@ const addressPosition=html.indexOf('id="flowOfLightLab"');
 const handoffPosition=html.indexOf('class="foundation-handoff"');
 const iotaPosition=html.indexOf('id="iotaStage"');
 assert.ok(lightTimePosition>0&&lightTimePosition<addressPosition);
-assert.ok(addressPosition<handoffPosition&&handoffPosition<iotaPosition);
+const bookPosition=html.indexOf('id="doublePentagonBook"');
+const skyPosition=html.indexOf('id="openCubeStage"');
+assert.ok(iotaPosition<bookPosition&&bookPosition<lightTimePosition);
+assert.ok(addressPosition<handoffPosition&&handoffPosition<skyPosition);
+const readingPath = [
+  'id="lens"', 'id="the-art-of-seeing"', 'id="art-of-seeing-ghostline"', 'class="art-seeing-memory"',
+  'id="art-seeing-window-return"', 'id="art-of-seeing-relational-geometry"', 'id="art-seeing-sun"',
+  'id="artSeeingDepthTitle"', 'id="iotaStage"'
+].map(part => html.indexOf(part));
+assert.ok(readingPath.every((position, index) => position >= 0 && (index === 0 || position > readingPath[index - 1])));
 assert.equal((html.match(/id="lightTimeMeasurementBridge"/g)||[]).length,1);
 assert.equal((html.match(/id="flowOfLightLab"/g)||[]).length,1);
 const journeyPosition=html.indexOf('data-journey-root');
@@ -56,9 +65,9 @@ assert.equal((html.match(/data-journey-countdown/g)||[]).length,1);
 assert.equal((html.match(/data-journey-tour/g)||[]).length,1);
 assert.equal((html.match(/data-journey-deeper/g)||[]).length,1);
 assert.match(html,/5 → 4 → 3 → 2 → 1/);
-assert.match(html,/a0-observer-journey\.js\?rev=20261127-moire-links/);
+assert.match(html,/a0-observer-journey\.js\?rev=nexah-resume/);
 assert.match(html,/a0-observer-journey\.css\?rev=20261125-tour-handoff/);
-assert.match(html,/TOUR COMPLETE · JETZT SELBST SCROLLEN UND ENTDECKEN/);
+assert.match(html,/data-journey-deeper href="#readingKey" hidden>Weiter im Lesefaden/);
 assert.match(html,/ATEM → 3 FENSTER → EINZELN → RETURN/);
 assert.equal((html.match(/data-journey-transition/g)||[]).length,1);
 assert.match(html,/class="neon-return"/);

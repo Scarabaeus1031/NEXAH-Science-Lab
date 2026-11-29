@@ -77,7 +77,7 @@
 [data-fol-root] .fol-tour-stations small{color:#ed70ad;font:800 8px ui-monospace,monospace}
 [data-fol-root] .fol-tour-stations b{font:800 9px ui-monospace,monospace}
 [data-fol-root] .fol-tour-stations span{grid-column:1/-1;color:#708e9d;font:700 8px/1.25 ui-monospace,monospace}
-[data-fol-root] .fol-tour-complete{grid-column:1/-1;margin:0;padding:11px;border:1px solid #6ee7aa;background:rgba(110,231,170,.08);color:#6ee7aa;text-align:center;font:800 10px ui-monospace,monospace;letter-spacing:.08em}
+[data-fol-root] .fol-tour-complete:not([hidden]){display:block;margin:0 0 22px;padding:11px;border:1px solid #6ee7aa;background:rgba(110,231,170,.08);color:#6ee7aa;text-align:center;font:800 10px ui-monospace,monospace;letter-spacing:.08em}
 [data-fol-root][data-tour-station="1"] .fol-dc-ledger{border-color:#f2c451;box-shadow:0 0 28px rgba(242,196,81,.16)}
 [data-fol-root][data-tour-station="1"] .fol-address-machine{opacity:.55}
 @keyframes folClockBreath{50%{transform:scale(.82);border-color:#ed70ad}}

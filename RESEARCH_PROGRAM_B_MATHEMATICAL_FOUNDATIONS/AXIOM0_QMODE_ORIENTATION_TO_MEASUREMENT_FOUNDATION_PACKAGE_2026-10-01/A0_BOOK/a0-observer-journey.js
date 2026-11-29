@@ -196,6 +196,7 @@
         }
       }
       rootNode.dataset.activeStation=state.id;
+      if(deeperLink)deeperLink.hidden=touring||(rootNode.dataset.touring!=='complete'&&state.id!=='return');
       rootNode.dataset.iotaCountdown=String(clock.countdown);
       rootNode.dataset.journeyMode=mode;
       documentNode.body.dataset.observerJourney=state.id;
@@ -227,7 +228,6 @@
       tourAudioRequested=true;
       void setScoreEnabled(true);
       startTourSweep();
-      if(deeperLink)deeperLink.hidden=true;
       if(tourButton)tourButton.innerHTML='<span>■</span><b>PAUSE TOUR</b><small>CLOCK + PRISM RUNNING</small>';
       rootNode.scrollIntoView({behavior:'smooth',block:'start'});
       const token=++tourToken;
@@ -243,7 +243,6 @@
           if(tourButton)tourButton.innerHTML='<span>↻</span><b>REPLAY TOUR</b><small>3 FENSTER · SELBST ENTDECKEN</small>';
           if(previousButton)previousButton.disabled=false;
           if(nextButton)nextButton.disabled=true;
-          if(deeperLink)deeperLink.hidden=false;
           return;
         }
         const phase=TOUR_SEQUENCE[position];

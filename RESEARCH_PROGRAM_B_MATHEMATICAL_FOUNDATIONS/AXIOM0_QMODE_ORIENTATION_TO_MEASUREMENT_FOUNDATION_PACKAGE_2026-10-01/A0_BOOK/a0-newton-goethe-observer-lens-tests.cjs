@@ -74,7 +74,7 @@ assert.match(html, /PROLOGUE 00 · THREE WINDOWS · ONE OBSERVER/);
 assert.match(html, /Keine neue Lichttheorie, sondern eine neu gefügte Vergleichsanordnung/);
 assert.match(html, /Drei Lesarten\. Ein gemeinsamer Beobachtungsrahmen\./);
 assert.match(html, /Bis hierher lesen wir Licht\./);
-assert.match(html, /Ab hier messen wir seinen Weg\./);
+assert.match(html, /Jetzt vergleichen wir, wie lange das Licht für verschiedene Wege braucht\./);
 assert.match(html, /Aus einer Messzahl wird eine Adresse\./);
 assert.match(html, /Ohne dass die Adresse zur Physik wird\./);
 assert.ok(html.indexOf('id="readingKey"') < html.indexOf('id="lightTimeMeasurementBridge"'));
