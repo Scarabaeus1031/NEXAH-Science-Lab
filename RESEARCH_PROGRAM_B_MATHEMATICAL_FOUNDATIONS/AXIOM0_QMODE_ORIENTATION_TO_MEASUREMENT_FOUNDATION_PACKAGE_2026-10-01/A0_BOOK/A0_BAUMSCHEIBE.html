@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baumscheibe · A0 Science Desk</title>
+  <style>
+    :root{color-scheme:dark;--ink:#f4e9d8;--muted:#c5b9a9;--line:#4e4033;--gold:#ffce85;--reed:#9fdde3}
+    *{box-sizing:border-box}
+    body{margin:0;background:#17130f;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+    main{max-width:1120px;margin:auto;padding:clamp(18px,4vw,48px)}
+    a{color:var(--reed);text-underline-offset:.2em}
+    :focus-visible{outline:2px solid var(--reed);outline-offset:4px}
+    header p{max-width:62ch;margin:.4rem 0 1.4rem}
+    h1{font:500 clamp(2.6rem,7vw,5rem)/1 Georgia,serif;margin:.5rem 0}
+    .subject,.note,.caption{color:var(--muted)}
+    .lab{display:grid;grid-template-columns: minmax(0,1.7fr) minmax(250px,1fr);gap:18px;align-items:start}
+    figure,.controls{margin:0;border:1px solid var(--line);border-radius:16px;background:#231b14}
+    figure{overflow:hidden}
+    svg{width:100%;height:auto;display:block;background:radial-gradient(ellipse at center,#3a2618,#1b130e 68%)}
+    figcaption{padding:10px 16px}
+    .controls{padding:18px}
+    .modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    button,select{font:inherit;background:#35291f;color:var(--ink);border:1px solid #6c5540;border-radius:8px;padding:7px 10px}
+    button{cursor:pointer}
+    button[aria-pressed=true]{background:var(--gold);color:#281c13;border-color:var(--gold)}
+    .control{display:grid;gap:4px;margin:12px 0}
+    .control label{display:flex;justify-content:space-between;gap:12px}
+    input[type=range]{width:100%;accent-color:var(--gold)}
+    input[type=checkbox]{accent-color:var(--reed)}
+    .measure{background:#17130f;border-radius:10px;padding:10px 12px;margin:16px 0 0}
+    .measure output{display:block;color:var(--gold);font:1.75rem Georgia,serif}
+    .note,.caption{font-size:.92rem}
+    [hidden]{display:none}
+    @media(max-width:700px){.lab{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <nav aria-label="Rückweg"><a href="A0_RESEARCH_DESK.html?desk=research#baumscheibe-fach">← Meine Fächer im Science Desk</a></nav>
+  <header>
+    <div class="subject">Biologie · Geometrie</div>
+    <h1>Die Baumscheibe</h1>
+    <p>Wähle einen Jahresring und miss einen Bogen. Wechsle dann zur Halbschale und finde denselben Ring wieder.</p>
+  </header>
+  <div class="lab">
+    <figure>
+      <svg id="tree-diagram" viewBox="0 0 580 480" role="img" aria-labelledby="tree-title tree-description">
+        <title id="tree-title">Stammquerschnitt und Halbschale</title>
+        <desc id="tree-description">Der gewählte Ring und sein Messbogen sind markiert.</desc>
+        <g id="tree-drawing"></g>
+      </svg>
+      <figcaption class="caption" id="tree-caption"></figcaption>
+    </figure>
+    <section class="controls" aria-label="Ansicht und Messung">
+      <div class="modes" role="group" aria-label="Ansicht">
+        <button type="button" data-view="disc" aria-pressed="true">2D Stamm</button>
+        <button type="button" data-view="shell" aria-pressed="false">3D Halbschale</button>
+      </div>
+      <div class="control">
+        <label for="tree-rings">Anzahl der Jahresringe <output id="ring-count" for="tree-rings">10</output></label>
+        <input id="tree-rings" type="range" min="1" max="20" value="10">
+      </div>
+      <div class="control">
+        <label for="tree-selected">Ring zum Messen</label>
+        <select id="tree-selected"></select>
+      </div>
+      <div class="control">
+        <label for="tree-angle">Bogenwinkel <output id="angle-value" for="tree-angle">108°</output></label>
+        <input id="tree-angle" type="range" min="0" max="360" value="108">
+      </div>
+      <label><input id="tree-circle" type="checkbox"> Flächengleichen Kreis zum Vergleich zeigen</label><br>
+      <label><input id="tree-reed" type="checkbox" aria-controls="reed-note"> Reed-Ansicht anzeigen</label>
+      <p class="note" id="reed-note" hidden>Zehn Sektoren à 36°. Jede blaue Stufe hat ihren eigenen Radius. Ihre Länge in Sektoren folgt einer Ziffer von π. Zwischen den Stufen bleibt die Fuge offen. <a href="A0_HELIX_VIEW_ADAPTER.html?pi-address=113&amp;pi-digit-view=ones&amp;pi-reed-view=cut#helix-pi-ziffernbogen">Reed-Schnitt in A0 öffnen</a></p>
+      <div class="measure" aria-live="polite">
+        Bogenlänge am gewählten Ring
+        <output id="tree-length" for="tree-selected tree-angle"></output>
+        <small id="tree-formula"></small>
+        <p class="note" id="tree-area"></p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Im Lehrmodell entspricht eine Drehung von 360° einem Jahr mit 365 Tagen. Die Zuordnung läuft gleichmäßig; sie sagt nichts über das Wachstum an einem bestimmten Tag aus. Holzstruktur und Reed-Stufen sind schematisch.</p>
+  <nav aria-label="π-Tour an der Baumscheibe">
+    <a href="A0_HELIX_VIEW_ADAPTER.html?pi-address=113&amp;pi-digit-view=ones&amp;pi-reed-view=cut#helix-pi-ziffernbogen">← Reed Wheel</a>
+    · <a href="A0_HELIX_VIEW_ADAPTER.html?pi-address=113#helix-pi-audio">Weiter zur Hörprobe →</a>
+  </nav>
+</main>
+<script src="assets/a0-field-notes/digit-pentagon-ticker.js"></script>
+<script src="a0-pi-digit-route.js"></script>
+<script>
+  const rings = document.querySelector('#tree-rings');
+  const selected = document.querySelector('#tree-selected');
+  const angle = document.querySelector('#tree-angle');
+  const reed = document.querySelector('#tree-reed');
+  const circle = document.querySelector('#tree-circle');
+  const drawing = document.querySelector('#tree-drawing');
+  const viewButtons = [...document.querySelectorAll('[data-view]')];
+  const format = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+  const reedArcs = A0PiDigitRoute.arcRecords(A0DigitPentagon, 'pi');
+  let view = 'disc';
+
+  function shape(tag, attributes) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  }
+
+  const lobes = [0.105, 0.051, 0.024];
+  const areaScale = Math.sqrt(1 + lobes.reduce((sum, size) => sum + size ** 2 / 2, 0));
+  const radians = degrees => degrees * Math.PI / 180;
+  const ringProfile = phi => (1 + lobes[0] * Math.cos(3 * phi + .45)
+    + lobes[1] * Math.sin(2 * phi - .3) + lobes[2] * Math.cos(7 * phi)) / areaScale;
+
+  function ringPoint(radius, degrees, round = false) {
+    const phi = radians(degrees);
+    const distance = radius * (round ? 1 : ringProfile(phi));
+    return [distance * Math.cos(phi), distance * Math.sin(phi)];
+  }
+
+  function arcLength(radius, degrees) {
+    const segments = Math.max(1, Math.ceil(degrees * 4));
+    let [lastX, lastY] = ringPoint(radius, 180);
+    let length = 0;
+    for (let index = 1; index <= segments; index++) {
+      const [x, y] = ringPoint(radius, 180 + degrees * index / segments);
+      length += Math.hypot(x - lastX, y - lastY);
+      lastX = x;
+      lastY = y;
+    }
+    return length;
+  }
+
+  function project(radius, degrees, height = 0, round = false) {
+    const [x, y] = ringPoint(radius, degrees, round);
+    return view === 'disc' ? [290 + x, 240 + y] : [290 + x + y * .16, 286 + y * .47 - height];
+  }
+
+  function arc(radius, start, sweep, height = 0, round = false) {
+    const segments = Math.max(1, Math.ceil(sweep / 4));
+    return Array.from({ length: segments + 1 }, (_, index) =>
+      project(radius, start + sweep * index / segments, height, round)
+    );
+  }
+
+  function path(points, attributes, closed = false) {
+    const coordinates = points.map(point => point.map(value => value.toFixed(2)).join(',')).join(' L');
+    drawing.append(shape('path', { d: 'M' + coordinates + (closed ? ' Z' : ''), ...attributes }));
+  }
+
+  function paint() {
+    const count = Number(rings.value);
+    const ring = Number(selected.value);
+    const degrees = Number(angle.value);
+    const disc = view === 'disc';
+    const scale = 200 / count;
+    const rim = disc ? 0 : 94;
+
+    drawing.replaceChildren();
+    if (!disc) {
+      path([...arc(203, 180, 180, rim), ...arc(203, 180, 180).reverse()],
+        { fill: '#49301e', stroke: '#896243' }, true);
+    }
+    for (let index = count; index >= 1; index--) {
+      const radius = index * scale;
+      const color = index % 2 ? '#744b2b' : '#654025';
+      const sweep = disc ? 360 : 180;
+      const inner = Math.max(0, radius - scale * .73);
+      path([...arc(radius, 180, sweep, rim), ...arc(inner, 180, sweep, rim).reverse()],
+        { fill: color, stroke: '#ab7950', 'stroke-width': 1.15 }, true);
+    }
+
+    if (!disc) {
+      for (let index = 1; index <= count; index++) {
+        const inner = (index - .73) * scale;
+        const outer = index * scale;
+        for (const side of [0, 180]) {
+          path([project(inner, side), project(outer, side), project(outer, side, rim), project(inner, side, rim)],
+            { fill: index === ring ? '#a16b37' : index % 2 ? '#5b3b24' : '#4e3221', stroke: '#98714c' }, true);
+        }
+      }
+    }
+
+    if (reed.checked) {
+      for (let sector = 0; sector < 10; sector++) {
+        const direction = 180 + sector * 36;
+        if (disc || direction <= 360) {
+          path([project(0, direction, rim), project(207, direction, rim, true)],
+            { fill: 'none', stroke: '#b8e4e6', 'stroke-opacity': .5 });
+        }
+      }
+      reedArcs.forEach(({ index, digit, start, sweep }) => {
+        if (sweep === 0) return;
+        const radius = 200 * (index + 1) / reedArcs.length;
+        const front = start % 360;
+        const style = { fill: 'none', stroke: '#9fdde3', 'stroke-width': 4 };
+        const drawStep = (from, length) => {
+          if (length <= 0) return;
+          path(arc(radius, 180 + from, length, rim, true), style);
+          const [x, y] = project(radius, 180 + from + length / 2, rim, true);
+          const label = shape('text', { x, y: y - 5, fill: '#dbf6f7', 'font-size': 12, 'text-anchor': 'middle' });
+          label.textContent = digit;
+          drawing.append(label);
+        };
+        drawStep(front, disc ? sweep : Math.min(180 - front, sweep));
+        if (!disc && front + sweep > 360) drawStep(0, Math.min(180, front + sweep - 360));
+      });
+    }
+
+    const radius = scale * ring;
+    if (circle.checked) {
+      path(arc(radius, 180, disc ? 360 : 180, rim, true), {
+        fill: 'none', stroke: '#e8b3db', 'stroke-width': 2, 'stroke-dasharray': '4 5'
+      });
+    }
+    path(arc(radius, 180, disc ? 360 : 180, rim), {
+      fill: 'none', stroke: '#ffd08a', 'stroke-width': 2.5
+    });
+    if (degrees > 0) {
+      path(arc(radius, 180, disc ? degrees : Math.min(degrees, 180), rim), {
+        fill: 'none', stroke: '#fff0bd', 'stroke-width': 5, 'stroke-linecap': 'round'
+      });
+      if (!disc && degrees > 180) {
+        path(arc(radius, 360, degrees - 180, rim), {
+          fill: 'none', stroke: '#fff0bd', 'stroke-width': 3, 'stroke-dasharray': '5 6'
+        });
+      }
+    }
+    const [cx, cy] = project(0, 180, rim);
+    drawing.append(shape('circle', { cx, cy, r: 4, fill: '#fff0bd' }));
+
+    document.querySelector('#ring-count').value = count;
+    document.querySelector('#angle-value').value = degrees + '° · ' + format.format(degrees * 365 / 360) + ' Tage';
+    document.querySelector('#tree-length').value = format.format(arcLength(ring, degrees)) + ' cm';
+    document.querySelector('#tree-formula').textContent =
+      'Ring ' + ring + ' · Bogen an der gezeichneten Ringlinie, numerisch angenähert.';
+    const area = document.querySelector('#tree-area');
+    area.hidden = !circle.checked;
+    area.textContent = 'Beide Umrisse schließen ' + format.format(Math.PI * ring ** 2)
+      + ' cm² ein. Schnurlänge am Ring ≈ ' + format.format(arcLength(ring, 360))
+      + ' cm, am Kreis ≈ ' + format.format(2 * Math.PI * ring)
+      + ' cm. Gleiche Schnurlänge allein hält die Fläche nicht fest.';
+    document.querySelector('#tree-caption').textContent =
+      (disc ? 'Stammquerschnitt' : 'Halbschale im räumlichen Schrägbild') + ' · Ring ' + ring +
+      ' gold markiert.' + (!disc && degrees > 180 ? ' Die gestrichelte Strecke gehört zur weggeschnittenen Hälfte.' : '');
+    document.querySelector('#reed-note').hidden = !reed.checked;
+  }
+
+  function updateRingChoices() {
+    const previous = Number(selected.value) || Number(rings.value);
+    const count = Number(rings.value);
+    selected.replaceChildren(...Array.from({ length: count }, (_, index) =>
+      new Option('Ring ' + (index + 1), index + 1)
+    ));
+    selected.value = Math.min(previous, count);
+    paint();
+  }
+
+  rings.addEventListener('input', updateRingChoices);
+  selected.addEventListener('change', paint);
+  angle.addEventListener('input', paint);
+  reed.addEventListener('change', paint);
+  circle.addEventListener('change', paint);
+  viewButtons.forEach(button => button.addEventListener('click', () => {
+    view = button.dataset.view;
+    viewButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    paint();
+  }));
+  updateRingChoices();
+</script>
+</body>
+</html>

@@ -41,6 +41,7 @@ pages.push(
  {file:'a0-public-arkade-index.html',title:'NEXAH ARKADE · A0 Tool'}
 );
 pages.push(
+  {"file": "A0_BAUMSCHEIBE.html", "title": "Baumscheibe · A0 Science Desk"},
   {"file": "A0_CRT_ROOT_BOUNDARY_AUDIT.html", "title": "A0 · CRT–Root Boundary Audit"},
   {"file": "A0_FIELD_NOTE_III_TIME_AFTER_TIME.html", "title": "A0 Field Note III · Time After Time"},
   {"file": "A0_FIELD_NOTE_II_DIFFERENCE.html", "title": "A0 Field Note II · Architecture of Difference"},

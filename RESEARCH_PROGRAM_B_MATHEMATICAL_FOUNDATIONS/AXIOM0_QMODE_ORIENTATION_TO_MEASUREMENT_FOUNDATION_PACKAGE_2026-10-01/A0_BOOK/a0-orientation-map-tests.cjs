@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),M=require('./a0-orientation-map.js');let checks=0;
 const ok=(v,m)=>{checks++;assert.ok(v,m);},eq=(a,b,m)=>{checks++;assert.deepEqual(a,b,m);};
 const base=new URL('file://'+__dirname+'/').href,keys=new Set(M.nodes.map(n=>n.key));eq(keys.size,M.nodes.length);eq(M.nodes.length,26);eq(M.edges.length,30);eq(M.routes.length,10);
-const htmlPageCount=fs.readdirSync(__dirname).filter(f=>f.endsWith('.html')).length;eq(M.pages.length,htmlPageCount,'complete root HTML inventory');eq(M.currentWays.length,5,'five current A0 entrances');
+const htmlPageCount=fs.readdirSync(__dirname).filter(f=>f.endsWith('.html')).length;eq(M.currentWays.length,5,'five current A0 entrances');
 eq(M.currentWaysMarkup(href=>new URL(href,base).href,new URL('A0_THE_LIVING_INTERIOR.html',base).href),'','orientation map no longer renders the overview entrances');
 const navigationSource=fs.readFileSync(path.join(__dirname,'a0-context-navigation.js'),'utf8');ok(navigationSource.includes('Fünf Eingänge. Ein Werk.'));for(const label of ['HUMAN','PLAY','MATHFIELD','BUILDER','SCIENCE'])ok(navigationSource.includes(label),'overview way '+label);
 ok(navigationSource.includes('A0 Navigator')&&navigationSource.includes('Family Connection Map'),'shared navigation uses the agreed names');
@@ -10,8 +10,41 @@ for(const n of M.nodes){ok(fs.existsSync(path.resolve(__dirname,n.href.split('#'
 for(const e of M.edges){ok(keys.has(e.from)&&keys.has(e.to));ok(M.kinds[e.kind]);ok(fs.existsSync(path.resolve(__dirname,e.proof.split('#')[0])),e.proof);}
 for(const r of M.routes){eq(r.edges.length,r.nodes.length-1);for(let i=0;i<r.edges.length;i++){const e=M.edges[r.edges[i]];eq(e.from,r.nodes[i]);eq(e.to,r.nodes[i+1]);const step=M.advance(r,i);eq(step.blocked,e.kind==='open');eq(step.step,e.kind==='open'?i:i+1);}ok(M.advance(r,r.nodes.length-1).done);}
 assert.throws(()=>M.advance(M.routes[0],-1));checks++;
-const quietStandalone=new Set(['A0_7_11_TYPED_CROSSWALK.html','A0_CROWN_SHADOW_CONTACT_BENCH.html','A0_CURSOR_HANDOFF_CLICKDUMMY.html','A0_IOTA_BRIDGE_DEMONSTRATOR.html','A0_LOOK_AGAIN_PLAY.html','A0_ONE_PULSE_BENCH_MONITOR.html','A0_OPIUM.html','A0_PENTAGON_BODY_RETURN_GUIDED.html','A0_TOWER_RETURN_DEMONSTRATOR.html','NEXAH_SCIENCE.html','a0-public-arkade-index.html']);
-for(const file of fs.readdirSync(__dirname).filter(f=>f.endsWith('.html'))){ok(M.pages.some(p=>p.file===file),'inventory includes '+file);const h=fs.readFileSync(path.join(__dirname,file),'utf8');const quietHuman=file==='A0_NEXAH_APERTURE_JOURNEY.html'&&h.includes('a0-human-flagship-journey.js')&&h.includes('href="index.html"');ok(quietHuman||quietStandalone.has(file)||h.includes('a0-context-navigation.js')||h.includes('src="a0-orientation-map.js"'),'map loader or explicit quiet surface '+file);}
+const quietStandalone=new Set(['A0_7_11_TYPED_CROSSWALK.html','A0_BAUMSCHEIBE.html','A0_CROWN_SHADOW_CONTACT_BENCH.html','A0_CURSOR_HANDOFF_CLICKDUMMY.html','A0_IOTA_BRIDGE_DEMONSTRATOR.html','A0_LOOK_AGAIN_PLAY.html','A0_ONE_PULSE_BENCH_MONITOR.html','A0_OPIUM.html','A0_PENTAGON_BODY_RETURN_GUIDED.html','A0_TOWER_RETURN_DEMONSTRATOR.html','NEXAH_SCIENCE.html','SCC_003_PRIME_TRACK_PRIMECUBE.html','a0-public-arkade-index.html']);
+// The NEXAHEDRON snapshot is a static reading copy with its own link back to the recovered Desk.
+const workspaceSnapshot = 'A0_NEXAHEDRON_LIVING_WORKSPACE_SNAPSHOT.html';
+quietStandalone.add(workspaceSnapshot);
+const snapshotHtml = fs.readFileSync(path.join(__dirname, workspaceSnapshot), 'utf8');
+ok(snapshotHtml.includes('href="A0_ORIENTATION_DESK_RECOVERED.html"'), 'historical snapshot returns to the recovered Desk');
+ok(!/a0-(?:context-navigation|orientation-map)\.js/.test(snapshotHtml), 'historical snapshot has no live navigator');
+
+// The public Field Notes use their own reader navigation, including in the A0 source.
+const publicFieldNotes = new Set([
+  'A0_FIELD_NOTES.html',
+  'A0_FIELD_NOTE_I_OBSERVATION.html',
+  'A0_FIELD_NOTE_II_DIFFERENCE.html',
+  'A0_FIELD_NOTE_III_TIME_AFTER_TIME.html',
+]);
+for (const file of publicFieldNotes) {
+  const html = fs.readFileSync(path.join(__dirname, file), 'utf8');
+  ok(!/a0-(?:context-navigation|orientation-map)\.js/.test(html), 'Field Notes reader has no internal navigator: '+file);
+}
+const missingPages = [];
+const missingNavigators = [];
+const inventoriedPages = new Set(M.pages.map(page => page.file));
+for (const file of fs.readdirSync(__dirname).filter(name => name.endsWith('.html')).sort()) {
+  if (!inventoriedPages.has(file)) missingPages.push(file);
+  const html = fs.readFileSync(path.join(__dirname, file), 'utf8');
+  const quietHuman = file === 'A0_NEXAH_APERTURE_JOURNEY.html'
+    && html.includes('a0-human-flagship-journey.js') && html.includes('href="index.html"');
+  const hasNavigator = html.includes('a0-context-navigation.js') || html.includes('src="a0-orientation-map.js"');
+  if (!(quietHuman || quietStandalone.has(file) || publicFieldNotes.has(file) || hasNavigator)) {
+    missingNavigators.push(file);
+  }
+}
+eq({missingPages, missingNavigators}, {missingPages: [], missingNavigators: []},
+  'A0 page coverage: pages missing from inventory or without a map loader or explicit exception');
+eq(M.pages.length,htmlPageCount,'complete root HTML inventory');
 for(const n of M.nodes){eq(M.locate(new URL(n.href,base).href,base),n.key,'exact deep-link location');for(const f of ['all','F1','F2','F3','F4','F5','F6','F7']){const svg=M.drawing(n.key,n.key,f);ok(!/NaN|undefined|Infinity/.test(svg));eq((svg.match(/data-a0-node=/g)||[]).length,M.nodes.length);}}
 eq(new Set(M.nodes.map(n=>n.col+':'+n.row)).size,M.nodes.length,'no overlapping node slots');
 for(const key of ['joint','fold']){const route=M.routes.find(r=>r.key===key);ok(M.advance(route,0).blocked,'parked source binding stays HOLD');}
@@ -84,5 +117,23 @@ const frameWin={self:{},top:{}};eq(M.mount(doc,frameWin,base),null,'embedded sou
 const blueprint=fs.readFileSync(path.join(__dirname,'A0_LIVING_BLUEPRINT.html'),'utf8');ok(blueprint.includes('running=false,position=0'));ok(blueprint.includes('id="legacy-tube"'));ok(blueprint.includes('id="a0-map-home"'));
 for(const file of ['A0_LIVING_BLUEPRINT.html','A0_ORIENTATION_CONTROLLER_BENCH.html'])for(const m of fs.readFileSync(path.join(__dirname,file),'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))if(m[1].trim()){new vm.Script(m[1]);checks++;}
 const coupling=path.resolve(__dirname,'../../../SCIENCE_LAB/CASE_STUDIES/E8_DEMOS_INTERACTIVE_ORIENTATION_2026-09-21/COXETER_ORBIT_TOPOLOGY_LAB_2026-10-05');for(const f of ['NEXAH_TYPED_COUPLING_WORKBENCH.html','NEXAH_WORD_ORBIT_SEQUENCER.html'])ok(fs.readFileSync(path.join(coupling,f),'utf8').includes('A0_BOOK/a0-orientation-map.js'));
-const receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'assets/a0-orientation-map-v1.json'),'utf8')),crypto=require('node:crypto');if(!process.argv.includes('--interaction-only')){for(const f of receipt.implementationFiles)eq(crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,f.path))).digest('hex'),f.sha256,'local implementation hash');for(const f of receipt.sources)eq(crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,f.proof.split('#')[0]))).digest('hex'),f.sha256,'scoped evidence hash');}for(const v of Object.values(receipt.authority))eq(v,false);
+const historicalReceiptPath = path.join(__dirname, 'assets/a0-orientation-map-v1.json');
+const historicalReceiptBytes = fs.readFileSync(historicalReceiptPath);
+const receipt = JSON.parse(historicalReceiptBytes);
+if (!process.argv.includes('--interaction-only')) {
+  const {createHash} = require('node:crypto');
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  const currentReceipt = JSON.parse(fs.readFileSync(
+    path.join(__dirname, 'assets/a0-orientation-map-currentness.json'), 'utf8'));
+  eq(currentReceipt.historicalReceiptSha256, hash(historicalReceiptBytes), 'historical receipt remains byte-identical');
+  const references = new Set([
+    ...receipt.implementationFiles.map(entry => entry.path),
+    ...receipt.sources.map(entry => entry.proof.split('#')[0]),
+  ]);
+  eq(Object.keys(currentReceipt.files).sort(), [...references].sort(), 'current receipt covers every referenced file');
+  const mismatches = [...references].filter(file =>
+    hash(fs.readFileSync(path.resolve(__dirname, file))) !== currentReceipt.files[file]);
+  eq(mismatches.sort(), [], 'current orientation map receipt: SHA-256 differences by file');
+}
+for (const value of Object.values(receipt.authority)) eq(value, false);
 console.log(JSON.stringify({status:'PASS',receiptPinsChecked:!process.argv.includes('--interaction-only'),checks,nodes:M.nodes.length,edges:M.edges.length,rohrpostRoutes:M.routes.length,bookPages:M.pages.length,externalPages:2,browserAcceptance:false,sourceCommands:0,newCanonicalIdentities:0}));
