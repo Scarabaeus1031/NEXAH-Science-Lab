@@ -6,6 +6,14 @@ const html = fs.readFileSync(path.join(__dirname, 'A0_RESEARCH_DESK.html'), 'utf
 const focusStart = html.indexOf('<section class="sp-focus" id="science-portfolio-focus"');
 const focusEnd = html.indexOf('<section class="spread" id="science-portfolio-control"');
 const focusBoard = html.slice(focusStart, focusEnd);
+const overviewSource = html.match(/\boverview:\s*new Set\(\[([^\]]*)\]\)/)?.[1] ?? '';
+const overviewIds = [...overviewSource.matchAll(/"([^"]+)"/g)].map(([, id]) => id);
+const coreOverviewIds = [
+  'science-desk-arbeitsuebersicht',
+  'science-desk-navigator-20261122',
+  'major-builds-connection-status',
+  'nexah-de-public-release-return-20261122',
+];
 const checks = [];
 const check = (value, message) => { assert.ok(value, message); checks.push(message); };
 
@@ -17,8 +25,10 @@ check(html.includes('R2–R3 internal') && html.includes('E4 · none'), 'interna
 for (const paper of ['Paper A', 'Paper B', 'Paper C', 'Paper D', 'Paper E', 'Paper F']) check(html.includes(paper), `${paper} remains visible in the family map`);
 check(html.includes('<details class="desk-view-switcher" open>'), 'Science Desk Navigator is visible by default');
 check(html.includes('deskSnapshot.after(deskViewNav)'), 'existing view navigator is moved directly behind the current snapshot');
-check(html.includes('overview: new Set(["science-desk-arbeitsuebersicht", "science-desk-navigator-20261122", "major-builds-connection-status", "nexah-de-public-release-return-20261122"'), 'overview starts from the current meta view, major-build connection status and release receipt');
-check(!html.includes('overview: new Set(["desk-routing-8plus3"'), 'historical 8+3 routing no longer defines the current overview');
+check(overviewIds[0] === coreOverviewIds[0], 'the working brief starts the overview');
+const coreOverviewOrder = overviewIds.filter(id => coreOverviewIds.includes(id));
+check(coreOverviewOrder.join(' ') === coreOverviewIds.join(' '), 'core overview sections retain their relative order when new release returns are inserted');
+check(!overviewIds.includes('desk-routing-8plus3'), 'historical 8+3 routing remains outside the current overview');
 check(html.includes('{ preserveScroll: view !== "overview" }') && html.includes('preservedScrollY'), 'the overview tab returns to the brief and other views keep the reading position');
 check(!html.includes('{ scrollTop: true }'), 'Desk view buttons no longer request a jump to the page top');
 for (const pointer of ['Mission Statement', 'Grundbeschreibung', 'Theory · Big Picture', 'Scientific Position', 'Paper Family A–F', 'Living Blueprint']) check(html.includes(pointer), `${pointer} is reachable from the lighthouse`);
