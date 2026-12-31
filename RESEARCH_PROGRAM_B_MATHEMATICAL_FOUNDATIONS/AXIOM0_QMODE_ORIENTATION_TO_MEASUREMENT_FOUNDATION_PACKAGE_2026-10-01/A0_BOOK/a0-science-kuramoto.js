@@ -2,28 +2,48 @@
   "use strict";
 
   const root = document.getElementById("kuramoto-phasenvergleich");
-  if (!root) return;
+  const orbitGrid = document.querySelector("[data-kuramoto-orbit-grid]");
+  if (!root && !orbitGrid) return;
 
-  root.innerHTML = `<header class="kuramoto-workshop-head">
+  if (root) root.innerHTML = `<header class="kuramoto-workshop-head">
   <h2 id="kuramotoCompareTitle">A0 · Phasenwerkstatt</h2>
   <nav aria-label="Ansichten der Phasenwerkstatt">
     <a href="#kuramoto-schwebung">Zwei Zeiger</a>
-    <a href="#kuramoto-stabilitaet">64 Oszillatoren</a>
+    <a href="#kuramoto-querschnitt-planke">Querschnitt ↔ Planke</a>
+    <a href="#kuramoto-stabilitaet">Störungsprobe</a>
     <a href="#helix-jupiter-phases">Jupitermonde</a>
   </nav>
 </header>
 <section id="kuramoto-schwebung" class="kuramoto-beat" aria-labelledby="kuramotoBeatTitle">
   <h3 id="kuramotoBeatTitle">Schwebung, Bindung und Rückkehr</h3>
-  <p>Starte die zwei Zeiger frei, schalte dann die Kopplung ein und gib Zeiger B einen kurzen Winkelschub.</p>
+  <p>Die Wummer‑Probe lässt die Zeiger eine relative Windung frei laufen, koppelt bei <span data-beat-free-time></span> und schubst B nach der Bindung um 0,25 rad an.</p>
   <div class="kuramoto-beat-layout">
     <div class="kuramoto-beat-console">
       <h4>Rad und Steuerung</h4>
   <div class="kuramoto-controls" aria-label="Zwei Oszillatoren steuern">
+    <button type="button" data-beat-wummer>▶ Wummer‑Probe</button>
+    <button type="button" data-beat-replay aria-pressed="false" aria-describedby="kuramotoBeatReplayHelp">▶ Replay · fester B‑Schubs</button>
     <button type="button" data-beat-play>▶ Play</button>
     <button type="button" data-beat-couple aria-pressed="false">Kopplung aus · K = 0</button>
     <button type="button" data-beat-kick>Störung B · +0,25 rad</button>
     <button type="button" data-beat-reset>Zurücksetzen</button>
   </div>
+    <div class="kuramoto-controls kuramoto-beat-threshold">
+      <label for="kuramotoBeatReplayTime">B‑Schubs im Replay</label>
+      <select id="kuramotoBeatReplayTime" data-beat-replay-time aria-describedby="kuramotoBeatReplayHelp">
+        <option value="5.41">5,41 s</option>
+        <option value="7" selected>7 s</option>
+      </select>
+      <small id="kuramotoBeatReplayHelp">B erhält +0,25 rad zur gewählten Modellzeit. Auf jeder Spur markiert das Replay für beide Schwellen den ersten Messpunkt darunter nach dem Schubs. Zeitraster 1 ms.</small>
+    </div>
+    <div class="kuramoto-controls kuramoto-beat-threshold">
+      <label for="kuramotoBeatThreshold">Bindungsschwelle</label>
+      <select id="kuramotoBeatThreshold" data-beat-threshold aria-describedby="kuramotoBeatThresholdHelp">
+        <option value="rad" selected>0,02 rad</option>
+        <option value="deg">0,02° · Perfect Angle</option>
+      </select>
+      <small id="kuramotoBeatThresholdHelp">Beim Wummer‑Lauf bestimmt diese Schwelle Schubs und Stopp. Ein Wechsel setzt den Lauf zurück.</small>
+    </div>
     <figure>
       <svg viewBox="0 0 200 165" role="img" aria-label="Zwei Zeiger auf einem gemeinsamen Phasenkreis">
         <circle cx="100" cy="80" r="64"/><path d="M36 80h128M100 16v128"/>
@@ -33,7 +53,12 @@
       <figcaption><span class="kuramoto-beat-a">Zeiger A</span> · <span class="kuramoto-beat-b">Zeiger B</span></figcaption>
       <dl><div><dt>Zeit</dt><dd data-beat-time></dd></div>
         <div><dt>Abstand im Lift</dt><dd data-beat-lift></dd></div>
-        <div><dt>Gebundener Abstand</dt><dd data-beat-target></dd></div></dl>
+        <div><dt>Gebundener Abstand</dt><dd data-beat-target></dd></div>
+        <div><dt>Winkelrest zum Soll</dt><dd data-beat-remainder></dd></div></dl>
+      <dl class="kuramoto-beat-goals" aria-label="Sollabstände der Wummer‑Probe">
+        <div><dt>Soll am Rad</dt><dd data-beat-goal-wheel></dd></div>
+        <div><dt>Soll im Lift</dt><dd data-beat-goal-lift></dd></div>
+      </dl>
       <p role="status" data-beat-status></p>
     </figure>
     </div>
@@ -52,19 +77,20 @@
   <h4 id="kuramotoBeatEventsTitle">Ereignisse im Lift</h4>
         <div class="kuramoto-beat-events" role="group" aria-labelledby="kuramotoBeatEventsTitle">
           <button type="button" data-beat-event="couple" disabled>Kopplung an</button>
-          <button type="button" data-beat-event="kick" disabled>Störung</button>
+          <button type="button" data-beat-event="kick" disabled>B‑Schubs</button>
           <button type="button" data-beat-event="return" disabled>Wieder gebunden</button>
+          <button type="button" data-beat-event="return-rad" hidden disabled>Rückkehr · 0,02 rad</button>
+          <button type="button" data-beat-event="return-deg" hidden disabled>Rückkehr · 0,02°</button>
           <button type="button" data-beat-latest hidden>Zum aktuellen Lauf</button>
         </div>
+  <table class="kuramoto-beat-comparison">
+    <caption>Rückkehrzeit ab B‑Schubs</caption>
+    <thead><tr><th scope="col">Schubs bei</th><th scope="col">0,02 rad</th><th scope="col">0,02°</th></tr></thead>
+    <tbody data-beat-replay-comparison></tbody>
+  </table>
   <p>Modell mit zwei Kuramoto-Oszillatoren · Δω = 1,5 rad/s. Bei K = 3 rad/s nähert sich der Phasenabstand 0,524 rad modulo 2π.</p>
+  <a href="A0_HELIX_VIEW_ADAPTER.html?pi-address=113#helix-pi-bridge">Zur π‑Brücke bei 113 ↗</a>
 </section>
-<h3>Kuramoto · 64 Oszillatoren</h3>
-<p>Die Läufe für K = 0, 1 und 2 starten mit denselben Phasen und Eigenfrequenzen. Der gemeinsame Zeitregler führt durch Phasenkreis, Strip und Grid.</p>
-<div class="kuramoto-controls">
-  <label for="kuramotoCompareTime">Zeit</label>
-  <input id="kuramotoCompareTime" type="range" min="0" max="3999" value="3000" data-kuramoto-time aria-valuetext="150 Zeiteinheiten">
-  <output for="kuramotoCompareTime" data-kuramoto-time-label>t = 150,00</output>
-</div>
 <section id="kuramoto-stabilitaet" class="kuramoto-stability" aria-labelledby="kuramotoStabilityTitle">
   <h4 id="kuramotoStabilityTitle">Kleine Störung im Startwinkel</h4>
   <p>Ein zweiter Lauf erhält je K dieselben Eigenfrequenzen und Startphasen bis auf den gewählten Oszillator. Die Kurven zeigen den RMS‑Phasenabstand der beiden Läufe nach Ausrichtung ihrer gemeinsamen Drehung.</p>
@@ -106,41 +132,82 @@
     <tbody data-kuramoto-stability-values></tbody>
   </table>
 </section>
-<div class="kuramoto-controls">
-  <button type="button" aria-pressed="true" data-kuramoto-pair-toggle>Oszillator 5 und 19 vergleichen</button>
-  <label for="kuramotoCompareOscillator">Einzeloszillator</label>
-  <select id="kuramotoCompareOscillator" data-kuramoto-oscillator></select>
-  <button type="button" data-kuramoto-most-drift="1">Größte Änderung bei K=1 auswählen</button>
-  <button type="button" data-kuramoto-most-drift="2">Größte Änderung bei K=2 auswählen</button>
-</div>
-<div class="kuramoto-runs" data-kuramoto-runs></div>
-<figure class="kuramoto-drift" data-kuramoto-single-trace hidden>
-  <canvas width="720" height="230" role="img" aria-label="Abgewickelte relative Phase des ausgewählten Oszillators in allen drei Läufen" data-kuramoto-drift></canvas>
-  <figcaption><strong data-kuramoto-drift-title></strong> · K=0 in Blau, K=1 in Gold, K=2 in Pink. Änderung jeweils über bis zu 50 Zeiteinheiten bis zum Reglerstand.</figcaption>
-  <p data-kuramoto-drift-values></p>
-</figure>
-<div data-kuramoto-pair-traces>
-  <p>Relative Phasenänderung ab t=100 in Radiant · Zeitfenster 100–150 · gemeinsame Skala. K=0 in Blau, K=1 in Gold, K=2 in Pink.</p>
-  <div class="kuramoto-pair-traces">
-    <figure class="kuramoto-drift"><strong class="kuramoto-osc-key" style="--osc-color:#c4fb81">Oszillator 5</strong>
-      <canvas width="560" height="230" role="img" aria-label="Phasenänderung Oszillator 5 von 100 bis 150" data-kuramoto-pair-plot></canvas>
-      <figcaption data-kuramoto-pair-values></figcaption>
-    </figure>
-    <figure class="kuramoto-drift"><strong class="kuramoto-osc-key" style="--osc-color:#caa8ff">Oszillator 19</strong>
-      <canvas width="560" height="230" role="img" aria-label="Phasenänderung Oszillator 19 von 100 bis 150" data-kuramoto-pair-plot></canvas>
-      <figcaption data-kuramoto-pair-values></figcaption>
-    </figure>
+<section id="kuramoto-querschnitt-planke" class="kuramoto-cut" aria-labelledby="kuramotoCutTitle">
+  <h3 id="kuramotoCutTitle">Querschnitt ↔ Planke</h3>
+  <p>Alle drei Ansichten verwenden dieselbe Zeitmarke und Oszillator-Auswahl.</p>
+  <ul>
+    <li><strong>Kreis.</strong> Momentaufnahme der 64 Oszillatoren. Der goldene Mittelzeiger zeigt ihre gemeinsame Richtung. Seine Länge <var>R</var> zeigt, wie dicht die Phasen beieinanderliegen.</li>
+    <li><strong>Strip.</strong> Die Spur des Mittelzeigers über die Zeit. Waagerecht steht <var>R</var>, senkrecht die abgewickelte mittlere Phase <var>Ψ</var> in Radiant.</li>
+    <li><strong>Grid.</strong> Die Zeit läuft waagerecht. Jede Zeile zeigt die Phasenabweichung eines Oszillators vom Mittelzeiger als Farbe. Die weiße Linie markiert die gewählte Zeit.</li>
+  </ul>
+  <p><strong>K und k.</strong> Großes <var>K</var> ist hier die Kopplungsstärke in den drei Läufen 0, 1 und 2. Kleines <var>k</var> wählt in der π-Brücke einen Schritt in der Bruchfamilie.</p>
+  <details>
+    <summary>Jordan/K und GH · Was der Rückweg speichern muss</summary>
+    <p>Im Jordan-Schnitt ist <var>K</var> eine separat gespeicherte Anzeigeeinstellung. Die kß-Reihe ist für das definierte Modell abgeschlossen. Sie führte zur GH-Gegenprobe: Ein Release-Beleg konnte <code>EXACT</code> anzeigen, obwohl Engage erwartet wurde. Mit separat gespeichertem Anker ergibt der vertauschte Beleg <code>WRONG_KEY</code>. Fehlt der Anker, lautet das Ergebnis <code>AMBIGUOUS</code>.</p>
+    <p>Die GH-Schrittprobe ist als Rechenmodell belegt. Ein entsprechender historischer Animationslauf und eine gemeinsame K-Regel bleiben offen.</p>
+    <p><a href="A0_RESEARCH_DESK.html?desk=returns#pi-jordan-rgb-time-ruecklauf">Jordan/K ↗</a> · <a href="A0_RESEARCH_DESK.html?desk=returns#gh-return-gate-ankerbindung-return">GH Return Gate ↗</a></p>
+  </details>
+  <div class="kuramoto-controls">
+    <div class="kuramoto-switch" role="group" aria-label="Ansicht in den Vordergrund holen">
+      <button type="button" data-kuramoto-view="cross" aria-pressed="true">Querschnitt</button>
+      <button type="button" data-kuramoto-view="plank" aria-pressed="false">Planke</button>
+    </div>
+    <label for="kuramotoCompareTime">Zeit</label>
+    <input id="kuramotoCompareTime" type="range" min="0" max="3999" value="3000" data-kuramoto-time aria-valuetext="150 Zeiteinheiten">
+    <output for="kuramotoCompareTime" data-kuramoto-time-label>t = 150,00</output>
   </div>
-</div>
-<p>Phasenabweichung im Grid: −π<span class="kuramoto-phase-scale" aria-hidden="true"></span>+π · Mitte = gleiche Phase wie der Mittelzeiger. Grün markiert Oszillator 5, Lila Oszillator 19. Ein Grid-Klick wechselt zur Einzelansicht der gewählten Zeile.</p>
-<p>Modell wie in NEXAH Experiment 2 mit Euler-Schritt 0,05 und normalverteilten Eigenfrequenzen (σ = 0,5). Der Start ist reproduzierbar gesetzt. Die abgewickelte Zeitspur zeigt die Phase relativ zum Mittelzeiger in Radiant. <strong>Finding offen.</strong></p>
+  <div data-kuramoto-time-marks hidden></div>
+  <div class="kuramoto-controls">
+    <div class="kuramoto-switch" role="group" aria-label="Oszillatoren 5 und 19">
+      <button type="button" aria-pressed="true" data-kuramoto-pair-toggle>5 und 19 vergleichen</button>
+      <button type="button" aria-pressed="false" data-kuramoto-pick="5">Oszillator 5</button>
+      <button type="button" aria-pressed="false" data-kuramoto-pick="19">Oszillator 19</button>
+    </div>
+    <label for="kuramotoCompareOscillator">Einzeloszillator</label>
+    <select id="kuramotoCompareOscillator" data-kuramoto-oscillator></select>
+    <button type="button" data-kuramoto-most-drift="1">Größte Änderung bei K=1 auswählen</button>
+    <button type="button" data-kuramoto-most-drift="2">Größte Änderung bei K=2 auswählen</button>
+  </div>
+  <nav class="kuramoto-cut-links" aria-label="Weiter vom Phasenvergleich">
+    <a href="A0_PRIMECUBE_GAP_FOLD_LAB.html#coupled-orbit-demonstrator">Critical Orbit Barcode öffnen ↗</a>
+    <a href="A0_HELIX_VIEW_ADAPTER.html?pi-address=113&amp;pi-digit-view=ones&amp;pi-reed-view=cut#helix-pi-ziffernbogen">Reed‑Schnitt 90° ↔ 270° ↗</a>
+    <a href="A0_HELIX_VIEW_ADAPTER.html?pi-address=113#helix-pi-bridge">↶ Zurück zu 113</a>
+  </nav>
+  <div data-kuramoto-deck>
+    <div class="kuramoto-runs" data-kuramoto-runs></div>
+    <div data-kuramoto-traces>
+      <figure class="kuramoto-drift" data-kuramoto-single-trace hidden>
+        <h4 class="kuramoto-osc-key" data-kuramoto-drift-title></h4>
+        <canvas width="720" height="230" role="img" data-kuramoto-drift></canvas>
+        <figcaption>Abgewickelte Phase relativ zum Mittelzeiger. K=0 in Blau, K=1 in Gold, K=2 in Pink. Änderung über bis zu 50 Zeiteinheiten bis zur Zeitmarke.
+          <p data-kuramoto-drift-values></p>
+        </figcaption>
+      </figure>
+      <div data-kuramoto-pair-traces>
+        <p>Relative Phasenänderung ab t=100 in Radiant · <span data-kuramoto-pair-window>Zeitfenster 100–150</span> · gemeinsame Skala. K=0 in Blau, K=1 in Gold, K=2 in Pink.</p>
+        <div class="kuramoto-pair-traces">
+          <figure class="kuramoto-drift"><strong class="kuramoto-osc-key" style="--osc-color:#c4fb81">Oszillator 5</strong>
+            <canvas width="560" height="230" role="img" data-kuramoto-pair-plot></canvas>
+            <figcaption data-kuramoto-pair-values></figcaption>
+          </figure>
+          <figure class="kuramoto-drift"><strong class="kuramoto-osc-key" style="--osc-color:#caa8ff">Oszillator 19</strong>
+            <canvas width="560" height="230" role="img" data-kuramoto-pair-plot></canvas>
+            <figcaption data-kuramoto-pair-values></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p>Phasenabweichung im Grid: −π<span class="kuramoto-phase-scale" aria-hidden="true"></span>+π · Mitte = gleiche Phase wie der Mittelzeiger. Grün markiert Oszillator 5, Lila Oszillator 19. Ein Klick auf eine Grid‑Zeile öffnet ihre Einzelspur am gewählten Zeitpunkt.</p>
+  <p>Die drei Läufe verwenden dieselben Startphasen und Eigenfrequenzen. Modell wie in NEXAH Experiment 2 mit Euler-Schritt 0,05 und normalverteilten Eigenfrequenzen (σ = 0,5). Die abgewickelte Zeitspur zeigt die Phase relativ zum Mittelzeiger in Radiant. <strong>Finding offen.</strong></p>
+</section>
 <template data-kuramoto-template>
   <article class="kuramoto-run">
     <h4 data-kuramoto-heading></h4>
     <dl><div><dt>R</dt><dd data-kuramoto-r></dd></div><div><dt>Ψ abgewickelt</dt><dd data-kuramoto-psi></dd></div></dl>
     <div class="kuramoto-views">
-      <figure><canvas width="300" height="240" role="img" data-kuramoto-circle></canvas><figcaption>Phasenkreis · Mittelzeiger in Gold</figcaption></figure>
-      <figure><canvas width="300" height="240" role="img" data-kuramoto-strip></canvas><figcaption>Strip · R waagerecht, Ψ in Radiant senkrecht</figcaption></figure>
+      <figure><canvas width="300" height="240" role="img" data-kuramoto-circle></canvas><figcaption>Phasenkreis · <span data-kuramoto-circle-time></span><br>Mittelzeiger in Gold</figcaption></figure>
+      <figure><canvas width="300" height="240" role="img" data-kuramoto-strip></canvas><figcaption>Strip · R waagerecht, Ψ in Radiant senkrecht<span data-kuramoto-strip-time></span></figcaption></figure>
       <figure class="kuramoto-grid-figure"><canvas width="640" height="128" role="img" data-kuramoto-grid></canvas><figcaption>Grid · Zeit waagerecht, weiß markiert den gewählten Zeitpunkt</figcaption></figure>
     </div>
   </article>
@@ -152,6 +219,14 @@
   const turn = 2 * Math.PI;
   const pairFrom = 100 / dt;
   const pairTo = 150 / dt;
+  const timeMarks = location.protocol === "file:"
+    ? [100, 112.5, 125, 137.5, 150].map((time, i) => ({
+        time, sample: Math.round(time / dt), label: "t" + "₁₂₃₄₅"[i]
+      }))
+    : [];
+  const markAt = (sample) => timeMarks.find(mark => mark.sample === sample);
+  const markInk = "#f3fbff";
+  const markShade = "#071522";
   const markers = [{ index: 4, color: "#c4fb81" }, { index: 18, color: "#caa8ff" }];
   // Fixed seed for the displayed sample. All runs reuse the generated arrays.
   let state = 20261126;
@@ -210,6 +285,19 @@
     ctx.fill();
   }
 
+  function timeHalo(ctx, x, y, active) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, active ? 8 : 3.5, 0, turn);
+    ctx.lineWidth = active ? 3.5 : 2.5;
+    ctx.strokeStyle = markShade;
+    ctx.stroke();
+    ctx.lineWidth = active ? 1.5 : 1;
+    ctx.strokeStyle = markInk;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawCircle(canvas, run, sample, selected) {
     const ctx = canvas.getContext("2d");
     const x = canvas.width / 2;
@@ -234,6 +322,7 @@
     segment(ctx, x, y, tipX, tipY, "#ffcd76");
     ctx.lineWidth = 1;
     dot(ctx, tipX, tipY, 4, "#ffcd76");
+    if (markAt(sample)) timeHalo(ctx, tipX, tipY, true);
     for (const { index, color } of selected) {
       const phase = run.angles[sample * count + index];
       const selectedX = x + ring * Math.cos(phase);
@@ -270,7 +359,11 @@
     const background = ctx.getImageData(0, 0, canvas.width, canvas.height);
     return (sample) => {
       ctx.putImageData(background, 0, 0);
+      for (const mark of timeMarks) {
+        timeHalo(ctx, x(run.radius[mark.sample]), y(run.unwrapped[mark.sample]), false);
+      }
       dot(ctx, x(run.radius[sample]), y(run.unwrapped[sample]), 4.5, "#ffcd76");
+      if (markAt(sample)) timeHalo(ctx, x(run.radius[sample]), y(run.unwrapped[sample]), true);
     };
   }
 
@@ -281,7 +374,7 @@
     return mid.map((v, channel) => Math.round(v + fraction * (end[channel] - v)));
   }
 
-  function gridBackground(canvas, run) {
+  function gridBackground(canvas, run, fixedMarks = []) {
     const ctx = canvas.getContext("2d");
     const { width, height } = canvas;
     const image = ctx.createImageData(width, height);
@@ -300,7 +393,8 @@
     }
     return (sample, activeRows) => {
       ctx.putImageData(image, 0, 0);
-      const selected = Math.round(sample * (width - 1) / (steps - 1));
+      const column = (index) => Math.round(index * (width - 1) / (steps - 1));
+      const selected = column(sample);
       ctx.fillStyle = "#fff";
       ctx.fillRect(Math.max(0, selected - 3), 0, 7, height);
       for (let row = 0; row < count; row += 1) {
@@ -311,6 +405,27 @@
       for (const { index, color } of activeRows) {
         ctx.strokeStyle = color;
         ctx.strokeRect(0.75, 2 * index - 0.5, width - 1.5, 3);
+      }
+      if (fixedMarks.length) {
+        ctx.save();
+        ctx.font = "16px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (const mark of fixedMarks) {
+          const x = column(mark.sample);
+          if (sample !== mark.sample) {
+            ctx.setLineDash([3, 4]);
+            ctx.lineWidth = 2;
+            segment(ctx, x, 20, x, height, markShade);
+          }
+          ctx.setLineDash([]);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = markShade;
+          ctx.fillStyle = markInk;
+          ctx.strokeText(mark.label, x, 2);
+          ctx.fillText(mark.label, x, 2);
+        }
+        ctx.restore();
       }
     };
   }
@@ -401,23 +516,56 @@
     });
   }
 
+  if (orbitGrid) {
+    const sample = Math.round(150 / dt);
+    gridBackground(orbitGrid, simulate(1))(sample, markers);
+  }
+  if (!root) return;
+
   const runs = [0, 1, 2].map(coupling => simulate(coupling));
   const phaseHistories = runs.map(relativeTrajectories);
-  const pairHistories = markers.map(({ index }) => phaseHistories.map(history => {
+  const fullScale = { from: 0, to: steps - 1, ticks: [0, 50, 100, 150, 199.95] };
+  const fullPairHistories = markers.map(({ index }) => phaseHistories.map(history => {
     const trace = history[index];
-    return trace.slice(pairFrom, pairTo + 1).map(value => value - trace[pairFrom]);
+    return trace.map(value => value - trace[pairFrom]);
   }));
+  const pairHistories = fullPairHistories.map(traces => traces.map(trace => trace.slice(pairFrom, pairTo + 1)));
   const pairScale = { from: pairFrom, to: pairTo, ticks: [100, 125, 150], ...phaseBounds(pairHistories.flat()) };
+  const fullPairScale = { ...fullScale, ...phaseBounds(fullPairHistories.flat()) };
   const low = Math.floor(Math.min(...runs.map(run => Math.min(...run.unwrapped))));
   const high = Math.ceil(Math.max(...runs.map(run => Math.max(...run.unwrapped))));
   const template = root.querySelector("[data-kuramoto-template]");
   const container = root.querySelector("[data-kuramoto-runs]");
+  const deck = root.querySelector("[data-kuramoto-deck]");
+  const tracesPanel = root.querySelector("[data-kuramoto-traces]");
+  const viewButtons = [...root.querySelectorAll("[data-kuramoto-view]")];
+  const pickButtons = [...root.querySelectorAll("[data-kuramoto-pick]")];
   const slider = root.querySelector("[data-kuramoto-time]");
+  const timeMarkBar = root.querySelector("[data-kuramoto-time-marks]");
+  const timeMarkButtons = timeMarks.map(mark => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = mark.label + " = " + String(mark.time).replace(".", ",");
+    button.addEventListener("click", () => {
+      slider.value = String(mark.sample);
+      render();
+    });
+    timeMarkBar.append(button);
+    return button;
+  });
+  if (timeMarks.length) {
+    timeMarkBar.classList.add("kuramoto-controls");
+    timeMarkBar.hidden = false;
+    timeMarkBar.setAttribute("role", "group");
+    timeMarkBar.setAttribute("aria-label", "Lokale Zeitmarken für alle drei Ansichten");
+    timeMarkBar.prepend("Zeitmarken · ");
+  }
   const output = root.querySelector("[data-kuramoto-time-label]");
   const oscillator = root.querySelector("[data-kuramoto-oscillator]");
   const driftButtons = [...root.querySelectorAll("[data-kuramoto-most-drift]")];
   const pairToggle = root.querySelector("[data-kuramoto-pair-toggle]");
   const pairPanel = root.querySelector("[data-kuramoto-pair-traces]");
+  const pairWindow = pairPanel.querySelector("[data-kuramoto-pair-window]");
   const pairPlots = [...pairPanel.querySelectorAll("[data-kuramoto-pair-plot]")];
   const pairValues = [...pairPanel.querySelectorAll("[data-kuramoto-pair-values]")];
   const singlePanel = root.querySelector("[data-kuramoto-single-trace]");
@@ -569,13 +717,13 @@
     const card = template.content.firstElementChild.cloneNode(true);
     const node = (key) => card.querySelector("[data-kuramoto-" + key + "]");
     node("heading").textContent = "K = " + run.coupling;
-    for (const [key, title] of [["circle", "Phasenkreis"], ["strip", "Strip"], ["grid", "Phasenabweichung je Oszillator"]]) {
-      node(key).setAttribute("aria-label", title + " bei K = " + run.coupling);
-    }
+    node("strip").setAttribute("aria-label", "Strip bei K = " + run.coupling);
+    const stripTime = node("strip-time");
     const circle = node("circle");
+    const circleTime = node("circle-time");
     const strip = stripBackground(node("strip"), run, low, high);
     const gridCanvas = node("grid");
-    const grid = gridBackground(gridCanvas, run);
+    const grid = gridBackground(gridCanvas, run, timeMarks);
     gridCanvas.addEventListener("click", (event) => {
       const rect = gridCanvas.getBoundingClientRect();
       const row = Math.floor((event.clientY - rect.top) * count / rect.height);
@@ -583,9 +731,17 @@
       showSingle();
     });
     container.append(card);
-    return (sample, selected) => {
+    return (sample, selected, time, selection) => {
       node("r").textContent = values.format(run.radius[sample]);
       node("psi").textContent = values.format(run.unwrapped[sample]) + " rad";
+      const mark = markAt(sample);
+      const timeLabel = (mark?.label ?? "t") + " = " + time;
+      circleTime.textContent = timeLabel;
+      stripTime.textContent = mark ? " · " + timeLabel : "";
+      const location = `K = ${run.coupling} · ${timeLabel} · ${selection}`;
+      node("strip").setAttribute("aria-label", "R und abgewickelte mittlere Phase · " + location);
+      circle.setAttribute("aria-label", "Phasenkreis · " + location);
+      gridCanvas.setAttribute("aria-label", "Phasenabweichung je Oszillator · " + location);
       drawCircle(circle, run, sample, selected);
       strip(sample);
       grid(sample, selected);
@@ -594,33 +750,46 @@
 
   function render() {
     const sample = Number(slider.value);
+    timeMarkButtons.forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(timeMarks[i].sample === sample));
+    });
     const time = timeFormat.format(sample * dt);
     output.textContent = "t = " + time;
     slider.setAttribute("aria-valuetext", time + " Zeiteinheiten");
     renderStability(sample);
     const selected = Number(oscillator.value);
     const isPair = pairToggle.getAttribute("aria-pressed") === "true";
+    const active = markers.find(marker => marker.index === selected) || { index: selected, color: "#e8f4fa" };
+    const selection = isPair ? "Oszillatoren 5 und 19" : "Oszillator " + (selected + 1);
+    for (const button of pickButtons) {
+      button.setAttribute("aria-pressed", String(!isPair && Number(button.dataset.kuramotoPick) === selected + 1));
+    }
     pairPanel.hidden = !isPair;
     singlePanel.hidden = isPair;
-    renders.forEach(draw => draw(sample, isPair ? markers : [{ index: selected, color: "#c4fb81" }]));
+    renders.forEach(draw => draw(sample, isPair ? markers : [active], time, selection));
     const from = Math.max(0, sample - 1000);
     const displayResolution = 0.0005;
     const formatChange = change => values.format(Math.abs(change) < displayResolution ? 0 : change) + " rad";
     if (isPair) {
+      const inWindow = sample >= pairFrom && sample <= pairTo;
+      const histories = inWindow ? pairHistories : fullPairHistories;
+      const scale = inWindow ? pairScale : fullPairScale;
+      pairWindow.textContent = inWindow ? "Zeitfenster 100–150" : "Gesamtlauf 0–199,95";
       pairPlots.forEach((plot, index) => {
-        const traces = pairHistories[index];
-        drawDrift(plot, traces, sample, pairScale);
+        const traces = histories[index];
+        plot.setAttribute("aria-label", `Relative Phase von Oszillator ${markers[index].index + 1} · Marke bei t = ${time}`);
+        drawDrift(plot, traces, sample, scale);
         pairValues[index].textContent = traces.map((trace, i) => {
           const span = Math.max(...trace) - Math.min(...trace);
-          return "K=" + runs[i].coupling + " · Δ " + formatChange(trace.at(-1)) + " · Spanne " + formatChange(span);
+          return "K=" + runs[i].coupling + " · Δ " + formatChange(trace[sample - scale.from]) + " · Spanne " + formatChange(span);
         }).join(" | ");
       });
     } else {
       const traces = phaseHistories.map(history => history[selected]);
-      drawDrift(driftChart, traces, sample, {
-        from: 0, to: steps - 1, ticks: [0, 50, 100, 150, 199.95], ...phaseBounds(traces)
-      });
-      driftTitle.textContent = "Oszillator " + (selected + 1) + " · relative Phase";
+      drawDrift(driftChart, traces, sample, { ...fullScale, ...phaseBounds(traces) });
+      driftTitle.textContent = selection + " · t = " + time;
+      driftTitle.style.setProperty("--osc-color", active.color);
+      driftChart.setAttribute("aria-label", `Abgewickelte relative Phase · ${selection} · Marke bei t = ${time}`);
       driftValues.textContent = traces.map((trace, index) =>
         "Δ bei K=" + runs[index].coupling + ": " + formatChange(trace[sample] - trace[from])).join(" · ");
     }
@@ -700,6 +869,19 @@
   stabilityRun.addEventListener("change", () => renderStability(Number(slider.value)));
   slider.addEventListener("input", render);
   oscillator.addEventListener("change", showSingle);
+  for (const button of pickButtons) {
+    button.addEventListener("click", () => {
+      oscillator.value = String(Number(button.dataset.kuramotoPick) - 1);
+      showSingle();
+    });
+  }
+  for (const button of viewButtons) {
+    button.addEventListener("click", () => {
+      for (const control of viewButtons) control.setAttribute("aria-pressed", String(control === button));
+      if (button.dataset.kuramotoView === "plank") deck.prepend(tracesPanel);
+      else deck.append(tracesPanel);
+    });
+  }
   pairToggle.addEventListener("click", () => {
     const enabled = pairToggle.getAttribute("aria-pressed") === "true";
     pairToggle.setAttribute("aria-pressed", String(!enabled));
@@ -718,14 +900,23 @@
     const panel = root.querySelector("#kuramoto-schwebung");
     const node = name => panel.querySelector("[data-beat-" + name + "]");
     const play = node("play"), couple = node("couple"), kick = node("kick");
+    const replayButton = node("replay"), replayTime = node("replay-time");
     const status = node("status"), lift = node("lift"), target = node("target"), time = node("time");
+    const threshold = node("threshold"), remainder = node("remainder");
     const hands = [node("hand-a"), node("hand-b")];
     const envelopePlot = node("envelope"), liftPlot = node("history");
     const markers = node("markers"), latest = node("latest");
+    const {
+      strength, rate, kickSize, boundAngle, freeTurnTime, tolerances, replayReturns,
+      differenceStep, bindingTarget, buildReplay
+    } = window.A0ProbeModels.wummer;
+    const replayTimeFormat = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    const remainderFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 8 });
     const eventStyles = [
       { id: "couple", label: "Kopplung an", color: "#7ee7f0" },
-      { id: "kick", label: "Störung", color: "#ffcd76" },
-      { id: "return", label: "Wieder gebunden", color: "#c4fb81" }
+      { id: "kick", label: "B‑Schubs", color: "#ffcd76" },
+      { id: "return", label: "Wieder gebunden", color: "#c4fb81" },
+      ...replayReturns.map(event => ({ ...event }))
     ];
     markers.innerHTML = eventStyles.map(({ id, color }) => `
       <circle class="kuramoto-beat-marker" data-beat-marker="${id}" fill="${color}" role="button" tabindex="0" style="display:none"/>
@@ -734,16 +925,16 @@
       event.button = panel.querySelector(`[data-beat-event="${event.id}"]`);
       event.marker = markers.querySelector(`[data-beat-marker="${event.id}"]`);
     }
-    const detuning = 1.5;
-    const strength = 3;
-    const rate = turn * 0.8;
-    const boundAngle = Math.asin(detuning / strength);
-    const tolerance = 0.02;
+    const degrees = angle => Math.round(angle * 360 / turn) + "°";
+    node("free-time").textContent = timeFormat.format(freeTurnTime) + " s";
+    node("goal-wheel").textContent = degrees(boundAngle);
+    node("goal-lift").textContent = degrees(turn + boundAngle);
     let phaseDifference = 0;
     let centerPhase = 0;
     let elapsed = 0;
     let lockedAt = null;
     let kickApplied = false;
+    let wummerRunning = false;
     let frame = null;
     let lastFrame = null;
     const events = {};
@@ -751,9 +942,43 @@
     let history = [];
     let liftHistory = [];
     let liftInterval = 0.05;
+    const replayTraces = new Map(Array.from(replayTime.options, option => [
+      option.value, buildReplay(Number(option.value))
+    ]));
+    let replayTrace = null;
+    let replayIndex = null;
+    let replayClock = 0;
 
     function snapshot() {
       return { time: elapsed, lift: phaseDifference, center: centerPhase, target: lockedAt };
+    }
+
+    function isBound() {
+      return lockedAt !== null && Math.abs(phaseDifference - lockedAt) < tolerances[threshold.value];
+    }
+
+    function replayFinished() {
+      return replayIndex !== null && replayIndex === replayTrace.length;
+    }
+
+    function showReplayInterval(interval) {
+      replayClock += interval;
+      while (replayIndex < replayTrace.length && replayTrace[replayIndex].time <= replayClock) {
+        const entry = replayTrace[replayIndex++];
+        elapsed = entry.time;
+        phaseDifference = entry.lift;
+        centerPhase = entry.center;
+        lockedAt = entry.target;
+        if (entry.event) events[entry.event] = entry;
+        record(true);
+      }
+      draw();
+    }
+
+    function angleRest(entry) {
+      if (entry.target === null) return "–";
+      const error = Math.abs(entry.lift - entry.target);
+      return `${remainderFormat.format(error)} rad · ${remainderFormat.format(error * 360 / turn)}°`;
     }
 
     function record(force = false) {
@@ -816,19 +1041,28 @@
 
     function draw() {
       const view = events[inspected] ?? snapshot();
+      const replaying = replayIndex !== null;
+      const clockFormat = replaying ? replayTimeFormat : timeFormat;
       [view.center - view.lift / 2, view.center + view.lift / 2].forEach((angle, i) => {
         const radius = i === 0 ? 58 : 64;
         hands[i].setAttribute("x2", 100 + radius * Math.cos(angle));
         hands[i].setAttribute("y2", 80 - radius * Math.sin(angle));
       });
-      time.textContent = timeFormat.format(view.time) + " s";
+      time.textContent = clockFormat.format(view.time) + " s";
       lift.textContent = values.format(view.lift) + " rad";
       target.textContent = view.target === null ? "–" : values.format(view.target) + " rad";
-      const bound = lockedAt !== null && Math.abs(phaseDifference - lockedAt) < tolerance;
+      remainder.textContent = angleRest(view);
       const eventLabel = eventStyles.find(event => event.id === inspected)?.label;
-      const message = eventLabel ? "Gespeicherter Zeitpunkt · " + eventLabel : lockedAt === null ? "Freier Lauf · der Abstand driftet."
-        : bound ? (kickApplied ? "Nach der Störung zurück im gebundenen Abstand." : "Phasenabstand gebunden.")
-        : (kickApplied ? "Die Störung klingt ab." : "Der Abstand nähert sich der Bindung.");
+      let message;
+      if (eventLabel) message = "Gespeicherter Zeitpunkt · " + eventLabel;
+      else if (replaying) {
+        message = "Replay · dieselbe Winkelspur für beide Schwellen.";
+        if (replayFinished()) message = events["return-deg"]
+          ? "Replay abgeschlossen · beide Rückkehrmarken erfasst."
+          : "Replay abgeschlossen · mindestens eine Schwelle im Zeitfenster nicht erreicht.";
+      } else if (lockedAt === null) message = "Freier Lauf · der Abstand driftet.";
+      else if (isBound()) message = kickApplied ? "Nach der Störung zurück im gebundenen Abstand." : "Phasenabstand gebunden.";
+      else message = kickApplied ? "Die Störung klingt ab." : "Der Abstand nähert sich der Bindung.";
       if (status.textContent !== message) status.textContent = message;
 
       const samples = [...liftHistory, history.at(-1)];
@@ -843,10 +1077,16 @@
       const { x, y } = plot(liftPlot, [["lift", "#ff83ba"]], low - padding, high + padding, {
         samples, from: 0, reference: view.target, cursor: view
       });
-      for (const { id, label, button, marker } of eventStyles) {
+      for (const { id, label, button, marker, tolerance } of eventStyles) {
         const entry = events[id];
         const selected = inspected === id;
-        const caption = entry ? `${label} · ${timeFormat.format(entry.time)} s` : label;
+        const timestamp = entry ? clockFormat.format(entry.time) : null;
+        let caption = entry ? `${label} · ${timestamp} s` : label;
+        if (entry && tolerance) {
+          const delay = entry.time - events.kick.time;
+          caption += ` · ${replayTimeFormat.format(delay)} s ab Schubs · Rest ${angleRest(entry)}`;
+        }
+        button.hidden = (id === "return" && replaying) || (Boolean(tolerance) && !replaying);
         button.disabled = !entry;
         button.setAttribute("aria-pressed", String(selected));
         if (button.textContent !== caption) button.textContent = caption;
@@ -856,31 +1096,58 @@
           marker.setAttribute("cy", y(entry.lift));
           marker.setAttribute("r", selected ? 7 : 5);
           marker.setAttribute("aria-pressed", String(selected));
-          marker.setAttribute("aria-label", `${label} bei ${timeFormat.format(entry.time)} Sekunden`);
+          marker.setAttribute("aria-label", caption);
         }
       }
       latest.hidden = inspected === null;
-      couple.disabled = kick.disabled = inspected !== null;
+      threshold.disabled = replaying;
+      couple.disabled = kick.disabled = replaying || inspected !== null;
+      couple.setAttribute("aria-pressed", String(lockedAt !== null));
+      const couplingLabel = lockedAt === null ? "Kopplung aus · K = 0" : "Kopplung an · K = 3";
+      if (couple.textContent !== couplingLabel) couple.textContent = couplingLabel;
+      replayButton.setAttribute("aria-pressed", String(replaying));
     }
 
     function tick(now) {
       const interval = lastFrame === null ? 0 : Math.min(0.1, (now - lastFrame) / 1000);
       lastFrame = now;
-      if (interval > 0) {
-        const coupling = lockedAt === null ? 0 : strength;
-        const slices = Math.ceil(interval / 0.02);
-        const h = interval / slices;
-        const drift = delta => detuning - coupling * Math.sin(delta);
-        for (let step = 0; step < slices; step++) {
-          phaseDifference += h * drift(phaseDifference + 0.5 * h * drift(phaseDifference));
+      if (replayIndex !== null) {
+        if (interval > 0) showReplayInterval(interval);
+        if (replayFinished()) {
+          pause();
+          return;
         }
-        centerPhase = wrap(centerPhase + rate * interval);
-        elapsed += interval;
-        if (kickApplied && !events.return && Math.abs(phaseDifference - lockedAt) < tolerance) {
+      } else if (interval > 0) {
+        const couplingDue = wummerRunning && lockedAt === null && elapsed + interval >= freeTurnTime;
+        const duration = couplingDue ? freeTurnTime - elapsed : interval;
+        const coupling = lockedAt === null ? 0 : strength;
+        const slices = Math.ceil(duration / 0.02);
+        const h = duration / slices;
+        for (let step = 0; step < slices; step++) {
+          phaseDifference = differenceStep(phaseDifference, coupling, h);
+        }
+        centerPhase = wrap(centerPhase + rate * duration);
+        elapsed += duration;
+        if (couplingDue) {
+          elapsed = freeTurnTime;
+          phaseDifference = turn;
+          switchCoupling();
+        } else if (wummerRunning && !kickApplied && isBound()) {
+          record(true);
+          kickB();
+        } else if (kickApplied && !events.return && isBound()) {
           events.return = snapshot();
           record(true);
-        } else record();
-        draw();
+          draw();
+          if (wummerRunning) {
+            wummerRunning = false;
+            pause();
+            return;
+          }
+        } else {
+          record();
+          draw();
+        }
       }
       frame = requestAnimationFrame(tick);
     }
@@ -888,16 +1155,11 @@
     function pause() {
       cancelAnimationFrame(frame);
       frame = lastFrame = null;
-      play.textContent = "▶ Play";
-    }
-
-    function bindingTarget() {
-      const unstableAngle = Math.PI - boundAngle;
-      return boundAngle + turn * Math.ceil((phaseDifference - unstableAngle) / turn);
+      play.textContent = replayFinished() ? "↻ Replay erneut starten" : "▶ Play";
     }
 
     function switchCoupling() {
-      lockedAt = lockedAt === null ? bindingTarget() : null;
+      lockedAt = lockedAt === null ? bindingTarget(phaseDifference) : null;
       kickApplied = false;
       if (lockedAt !== null) {
         events.couple = snapshot();
@@ -905,8 +1167,6 @@
         delete events.return;
         record(true);
       }
-      couple.setAttribute("aria-pressed", String(lockedAt !== null));
-      couple.textContent = lockedAt === null ? "Kopplung aus · K = 0" : "Kopplung an · K = 3";
       draw();
     }
 
@@ -914,7 +1174,7 @@
       if (!events[id]) return;
       pause();
       inspected = id;
-      play.textContent = "▶ Aktuellen Lauf fortsetzen";
+      if (!replayFinished()) play.textContent = "▶ Aktuellen Lauf fortsetzen";
       draw();
     }
 
@@ -934,41 +1194,83 @@
     for (const { id, button } of eventStyles) button.addEventListener("click", () => inspect(id));
     latest.addEventListener("click", () => {
       inspected = null;
-      play.textContent = "▶ Play";
+      pause();
       draw();
     });
 
-    play.addEventListener("click", () => {
-      if (frame !== null) pause();
-      else {
-        inspected = null;
-        draw();
-        play.textContent = "⏸ Pause";
-        frame = requestAnimationFrame(tick);
-      }
-    });
-    couple.addEventListener("click", switchCoupling);
-    kick.addEventListener("click", () => {
-      phaseDifference += 0.25;
-      centerPhase += 0.125;
+    function start() {
+      inspected = null;
+      draw();
+      play.textContent = "⏸ Pause";
+      frame = requestAnimationFrame(tick);
+    }
+
+    function kickB() {
+      phaseDifference += kickSize;
+      centerPhase += kickSize / 2;
       kickApplied = lockedAt !== null;
-      if (kickApplied) lockedAt = bindingTarget();
+      if (kickApplied) lockedAt = bindingTarget(phaseDifference);
       events.kick = snapshot();
       delete events.return;
       record(true);
       draw();
-    });
-    node("reset").addEventListener("click", () => {
+    }
+
+    function reset() {
+      replayIndex = null;
       pause();
       elapsed = phaseDifference = centerPhase = 0;
+      lockedAt = null;
+      kickApplied = wummerRunning = false;
       history = [];
       liftHistory = [];
       liftInterval = 0.05;
       inspected = null;
       for (const { id } of eventStyles) delete events[id];
       record();
-      if (lockedAt !== null) switchCoupling();
-      else draw();
+      draw();
+    }
+
+    function startReplay() {
+      reset();
+      replayTrace = replayTraces.get(replayTime.value);
+      replayIndex = 0;
+      replayClock = 0;
+      start();
+    }
+
+    node("replay-comparison").innerHTML = Array.from(replayTraces, ([key, trace]) => {
+      const kickTime = Number(key);
+      const cells = replayReturns.map(({ id }) => {
+        const entry = trace.find(sample => sample.event === id);
+        return `<td>${entry ? replayTimeFormat.format(entry.time - kickTime) + " s" : "–"}</td>`;
+      });
+      return `<tr><th scope="row">${replayTimeFormat.format(kickTime)} s</th>${cells.join("")}</tr>`;
+    }).join("");
+
+    play.addEventListener("click", () => {
+      if (frame !== null) pause();
+      else if (replayFinished()) startReplay();
+      else start();
+    });
+    replayButton.addEventListener("click", startReplay);
+    replayTime.addEventListener("change", () => {
+      if (replayIndex !== null) startReplay();
+    });
+    couple.addEventListener("click", () => {
+      wummerRunning = false;
+      switchCoupling();
+    });
+    kick.addEventListener("click", () => {
+      wummerRunning = false;
+      kickB();
+    });
+    node("reset").addEventListener("click", reset);
+    threshold.addEventListener("change", reset);
+    node("wummer").addEventListener("click", () => {
+      reset();
+      wummerRunning = true;
+      start();
     });
     record();
     draw();

@@ -65,6 +65,21 @@
     "entry": "A0_NEXAH_APERTURE_JOURNEY.html#a0-human-overview",
     "sections": [
       {
+        "label": "nexah.eu · Anwendungswerkstatt",
+        "items": [
+          ...(localOwnerContext ? [[
+            "owner-routes/builder-desk/NEXAH_EU_DESK/index.html",
+            "Interner B0-Desk",
+            "Konzepte, Projektakte und lokale Release-Fassung"
+          ]] : []),
+          [
+            "https://nexah.eu/",
+            "Öffentliche Werkstatt auf nexah.eu",
+            "Information und Filter · interaktive Konzeptdemo"
+          ]
+        ]
+      },
+      {
         "label": "Beginnen",
         "items": [
           [
@@ -730,6 +745,7 @@
         "pages": [
           "A0_NUMBERMAGICK_GRID_RESEARCH.html",
           "A0_PRIMECUBE_GAP_FOLD_LAB.html",
+          "SCC_003_PRIME_TRACK_PRIMECUBE.html",
           "A0_PRIME_PROJECTION_TEST_SUITE.html",
           "A0_HARMONIC_PRIME_CODEX_GRID37.html",
           "A0_MIRROR_NODES_PRIME_CUBE.html",
@@ -902,7 +918,7 @@
   // continue to open their long A0 reader/showcase projections separately.
   const scienceReaderHref = "A0_SCIENCE.html#top";
   const builderShowcaseHref = "A0_BUILDER_TOY_STORE.html#top";
-  const scienceDeskHref = "A0_RESEARCH_DESK.html?desk=overview&rev=research-reader-r1-20261110#nexah-research-reader-currentness-20261110";
+  const scienceDeskHref = "A0_RESEARCH_DESK.html?desk=overview#science-desk-arbeitsuebersicht";
   // The A0 owner preview is served from A0_BOOK. Cross-repository ../ routes
   // escape that HTTP root and therefore resolve to 404 even though the files
   // exist on disk. These source-preserving symlink routes keep one canonical
@@ -1176,14 +1192,15 @@
   overview.addEventListener("toggle", () => {if(overview.open)laneNav.querySelectorAll(".a0-reader-lane[open]").forEach(group=>{group.open=false;});});
   laneNav.addEventListener("toggle", event => {if(event.target.matches?.(".a0-reader-lane[open]"))overview.open=false;},true);
   const scarabaeusA0Href = "A0_BUILDER_TOY_STORE.html?edition=scarabaeus";
-  // NEXAH owns its routes. A0 embeds the stable Staging root and never maps
-  // individual public pages into a second A0 route tree.
+  // NEXAH owns its routes. A0 uses staging by default and can display the
+  // official production site when that origin is explicitly requested.
   const ownerFrameParams = new URLSearchParams(location.search);
   const requestedNexahOrigin = ownerFrameParams.get("nexah-origin");
   const nexahStagingHref = (() => {
     if (!requestedNexahOrigin) return "http://127.0.0.1:4322/#top";
     try {
       const candidate = new URL(requestedNexahOrigin);
+      if (candidate.origin === "https://nexah.de") return "https://nexah.de/#top";
       const allowedPorts = new Set(["4321", "4322", "4325", "4326"]);
       return candidate.protocol === "http:" && candidate.hostname === "127.0.0.1" && allowedPorts.has(candidate.port)
         ? `${candidate.origin}/#top`
@@ -1193,6 +1210,7 @@
     }
   })();
   const requestedNexahPath = ownerFrameParams.get("nexah-path");
+  const liveNexahProjection = new URL(nexahStagingHref).origin === "https://nexah.de";
   const nexahProjectionHref = (() => {
     if (!requestedNexahPath) return nexahStagingHref;
     try {
@@ -1488,8 +1506,8 @@
         .forEach((preview) => preview.setAttribute("src", scarabaeusA0Href));
       mountSiteProjection({
         href: nexahProjectionHref,
-        label: "NEXAH SCIENCE · STAGING / OWNER-ABNAHME",
-        title: "NEXAH Science · aktueller nexah.de Stagingstand",
+        label: liveNexahProjection ? "NEXAH SCIENCE · LIVE" : "NEXAH SCIENCE · STAGING / OWNER-ABNAHME",
+        title: liveNexahProjection ? "NEXAH Science · live auf nexah.de" : "NEXAH Science · aktueller nexah.de Stagingstand",
         triggers: localNexahEntries,
         route: "nexah-science"
       });

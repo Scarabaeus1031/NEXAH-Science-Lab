@@ -101,3 +101,48 @@ assert.notDeepEqual(metrics[0], metrics[2], "opposite feedback views should not 
 
 console.log("PASS — B2 Beta Return implementation self-check");
 console.log(JSON.stringify({ beta: [-0.18, 0, 0.18], metrics }, null, 2));
+
+// Reproduce the demonstrator's fixed-c slice and compare each grid at the
+// same iteration limits. A sample is counted only until it crosses radius 4.
+const comparisonLimits = [90, 360, 720];
+function compareGrid(width, fixedP = null) {
+  const height = width * 4 / 5;
+  const countsBySign = [-0.18, 0, 0.18].map((beta) => {
+    const alpha = fixedP === null ? 0 : fixedP - beta;
+    const counts = comparisonLimits.map(() => 0);
+    for (let py = 0; py < height; py += 1) {
+      const zi0 = (0.5 - py / height) * 3.2 * height / width;
+      for (let px = 0; px < width; px += 1) {
+        const zr0 = (px / width - 0.5) * 3.2;
+        let zr = zr0, zi = zi0, previousR = zr0, previousI = zi0, steps = 0;
+        for (; steps < comparisonLimits.at(-1); steps += 1) {
+          const nextR = zr * zr - zi * zi - 0.745 + alpha * zr + beta * (zr - previousR);
+          const nextI = 2 * zr * zi + 0.113 + alpha * zi + beta * (zi - previousI);
+          previousR = zr;
+          previousI = zi;
+          zr = nextR;
+          zi = nextI;
+          if (zr * zr + zi * zi > 16) break;
+        }
+        comparisonLimits.forEach((limit, index) => {
+          if (steps >= limit) counts[index] += 1;
+        });
+      }
+    }
+    assert.ok(counts.every((count, index) => index === 0 || count <= counts[index - 1]));
+    return counts;
+  });
+
+  return comparisonLimits.map((iterations, index) => {
+    const counts = countsBySign.map((series) => series[index]);
+    return {
+      grid: `${width} × ${height}`, iterations, counts,
+      percentages: counts.map((count) => (100 * count / (width * height)).toFixed(3)),
+      gap: (100 * (counts[2] - counts[0]) / (width * height)).toFixed(3),
+    };
+  });
+}
+
+console.table([430, 860, 1720].flatMap((width) => compareGrid(width)));
+console.log("Memory Field at P = 0");
+console.table([430, 860, 1720].flatMap((width) => compareGrid(width, 0)));

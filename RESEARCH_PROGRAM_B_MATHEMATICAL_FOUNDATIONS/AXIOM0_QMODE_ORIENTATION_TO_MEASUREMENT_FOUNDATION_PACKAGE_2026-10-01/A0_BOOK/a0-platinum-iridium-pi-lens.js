@@ -31,6 +31,487 @@
     Object.freeze({signedDegrees:204,label:'+204°',role:'DECLARED_CCW_ROUTE'}),
     Object.freeze({signedDegrees:333,label:'+333°',role:'DECLARED_CCW_PRE_RETURN_ROUTE'})
   ]);
+  function mountThfProbe(doc, win) {
+    const panel = doc.getElementById('pi-thf');
+    const quad = win.A0FlameMandelbrotFormation;
+    if (!panel || !quad) return;
+
+    const get = name => panel.querySelector(`[data-pi-thf-${name}]`);
+    const jordanButtons = [...panel.querySelectorAll('[data-pi-thf-jordan]')];
+    const caseButtons = [...panel.querySelectorAll('[data-pi-thf-c]')];
+    const layers = [...panel.querySelectorAll('[data-pi-thf-layer]')];
+    const step = panel.querySelector('#piThfStep');
+    const next = get('next'), result = get('result'), reset = get('reset');
+    const jordan = get('jordan-plot').getContext('2d');
+    const julia = get('julia').getContext('2d');
+    const mandelbrot = get('mandelbrot').getContext('2d');
+    const limit = 512;
+    const size = julia.canvas.width;
+    const background = '#081320', gold = '#ffd176', pink = '#ff8cb4';
+    const backgroundRGB = [8, 19, 32];
+    const format = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 6 });
+    const juliaMasks = new Map();
+    let c = 0, orbit;
+
+    function dot(ctx, x, y, radius, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+
+    function clear(ctx) {
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    }
+
+    function drawJordan(mode) {
+      const closed = mode === 'closed';
+      for (const button of jordanButtons) {
+        button.setAttribute('aria-pressed', button.dataset.piThfJordan === mode);
+      }
+      clear(jordan);
+      const centerX = 162, centerY = 90, angleLimit = 2 * Math.PI;
+      jordan.beginPath();
+      for (let i = 0; i <= 144; i++) {
+        const t = i / 144;
+        const angle = closed ? angleLimit * t : .42 + (angleLimit - .84) * t;
+        const radius = closed ? 57 + 8 * Math.cos(3 * angle) + 7 * Math.sin(2 * angle) : 34 + 38 * t;
+        const x = centerX + radius * Math.cos(angle), y = centerY - radius * Math.sin(angle);
+        if (i === 0) jordan.moveTo(x, y);
+        else jordan.lineTo(x, y);
+      }
+      if (closed) {
+        jordan.closePath();
+        jordan.fillStyle = '#163d4b';
+        jordan.fill();
+      }
+      jordan.strokeStyle = gold;
+      jordan.lineWidth = 2.5;
+      jordan.stroke();
+      jordan.beginPath();
+      jordan.moveTo(centerX, centerY);
+      jordan.lineTo(307, centerY);
+      jordan.setLineDash([6, 4]);
+      jordan.strokeStyle = '#89d9f4';
+      jordan.stroke();
+      jordan.setLineDash([]);
+      dot(jordan, centerX, centerY, 3.5, '#89d9f4');
+      dot(jordan, 307, centerY, 3.5, '#89d9f4');
+      if (closed) dot(jordan, centerX + 65, centerY, 4, gold);
+      get('jordan-status').textContent = closed
+        ? 'Der gestrichelte Weg vom Zentrum nach außen schneidet die Randkurve.'
+        : 'Die Enden bleiben getrennt. Der gestrichelte Weg führt durch die Lücke nach außen.';
+    }
+
+    function sampleMask(span, center, evaluate) {
+      const mask = new Uint8Array(size * size);
+      for (let row = 0; row < size; row++) {
+        const im = span * (1 - 2 * (row + .5) / size);
+        for (let col = 0; col < size; col++) {
+          const re = center + span * (2 * (col + .5) / size - 1);
+          mask[row * size + col] = Number(evaluate(re, im) === null);
+        }
+      }
+      return mask;
+    }
+
+    function paintMask(ctx, mask, fill, edge) {
+      const pixels = ctx.createImageData(size, size);
+      for (let i = 0; i < mask.length; i++) {
+        const row = Math.floor(i / size), col = i % size;
+        const border = mask[i] && ((row > 0 && !mask[i - size]) || (row < size - 1 && !mask[i + size])
+          || (col > 0 && !mask[i - 1]) || (col < size - 1 && !mask[i + 1]));
+        const color = border && edge ? edge : mask[i] && fill ? fill : backgroundRGB;
+        pixels.data.set(color, i * 4);
+        pixels.data[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(pixels, 0, 0);
+    }
+
+    function axes(ctx, center, span) {
+      const x = size / 2 * (1 - center / span), y = size / 2;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, size);
+      ctx.moveTo(0, y);
+      ctx.lineTo(size, y);
+      ctx.strokeStyle = '#7495ac87';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    const mandelbrotSpan = 1.55, mandelbrotCenter = -.6;
+    const mandelbrotMask = sampleMask(mandelbrotSpan, mandelbrotCenter,
+      (re, im) => quad.escapeIteration(0, 0, re, im, limit));
+
+    function drawParameter() {
+      paintMask(mandelbrot, mandelbrotMask, [30, 106, 122]);
+      axes(mandelbrot, mandelbrotCenter, mandelbrotSpan);
+      const x = size / 2 * (1 + (c - mandelbrotCenter) / mandelbrotSpan), y = size / 2;
+      dot(mandelbrot, x, y, 5, pink);
+      mandelbrot.fillStyle = '#fff';
+      mandelbrot.font = '12px system-ui';
+      mandelbrot.fillText(`c = ${format.format(c)}`, x + 7, y - 8);
+    }
+
+    function showStep(index) {
+      const span = 2.45;
+      const visible = new Set(layers.filter(button => button.getAttribute('aria-pressed') === 'true')
+        .map(button => button.dataset.piThfLayer));
+      if (c === 0) {
+        clear(julia);
+        julia.beginPath();
+        julia.arc(size / 2, size / 2, size / (2 * span), 0, 2 * Math.PI);
+        if (visible.has('H')) {
+          julia.fillStyle = '#1e6a7a';
+          julia.fill();
+        }
+        if (visible.has('F')) {
+          julia.strokeStyle = gold;
+          julia.lineWidth = 2;
+          julia.stroke();
+        }
+      } else {
+        if (!juliaMasks.has(c)) {
+          juliaMasks.set(c, sampleMask(span, 0, (re, im) => quad.escapeIteration(re, im, c, 0, limit)));
+        }
+        paintMask(julia, juliaMasks.get(c), visible.has('H') && [30, 106, 122],
+          visible.has('F') && [255, 209, 118]);
+      }
+      if (visible.has('T')) axes(julia, 0, span);
+      const toCanvas = ([re, im]) => [size / 2 * (1 + re / span), size / 2 * (1 - im / span)];
+      julia.beginPath();
+      julia.moveTo(...toCanvas(orbit.points[0]));
+      for (let i = 1; i <= index; i++) julia.lineTo(...toCanvas(orbit.points[i]));
+      julia.lineWidth = 2;
+      julia.strokeStyle = pink;
+      julia.stroke();
+      const point = orbit.points[index];
+      dot(julia, ...toCanvas(point), 4, pink);
+
+      step.value = index;
+      get('step').textContent = `${index} / ${orbit.points.length - 1}`;
+      next.disabled = index === orbit.points.length - 1;
+      reset.disabled = index === 0;
+      result.disabled = next.disabled;
+      let note = 'Der aktuelle Punkt liegt im Radius 2.';
+      if (index === orbit.escapeIteration) note = `Escape bei Schritt ${index}.`;
+      else if (c === 0) note = '0 ist ein exakter Fixpunkt.';
+      else if (c === -1) note = 'Die Bahn wiederholt exakt 0 ↔ −1.';
+      get('orbit-status').textContent = `Schritt ${index} · z = ${format.format(point[0])} · |z| = ${format.format(Math.hypot(...point))}. ${note}`;
+    }
+
+    function selectParameter(value) {
+      c = value;
+      for (const button of caseButtons) {
+        button.setAttribute('aria-pressed', Number(button.dataset.piThfC) === c);
+      }
+      orbit = quad.criticalOrbit(c, 0, limit);
+      step.max = orbit.points.length - 1;
+      drawParameter();
+      showStep(0);
+    }
+
+    for (const button of jordanButtons) button.addEventListener('click', () => drawJordan(button.dataset.piThfJordan));
+    for (const button of caseButtons) button.addEventListener('click', () => selectParameter(Number(button.dataset.piThfC)));
+    for (const button of layers) button.addEventListener('click', () => {
+      button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true');
+      showStep(Number(step.value));
+    });
+    step.addEventListener('input', () => showStep(Number(step.value)));
+    reset.addEventListener('click', () => showStep(0));
+    next.addEventListener('click', () => showStep(Number(step.value) + 1));
+    result.addEventListener('click', () => showStep(orbit.points.length - 1));
+    drawJordan('closed');
+    selectParameter(0);
+  }
+
+  const PI_MIRROR_ANCHORS = [204, 304, 404];
+  const PI_MIRROR_CHOICES = [204, 303, 304, 305, 404];
+
+  function mirrorProbeAudit(selected = 303) {
+    const [start, center, end] = PI_MIRROR_ANCHORS;
+    if (!PI_MIRROR_CHOICES.includes(selected)) throw new RangeError('Spiegelpunkt muss 204°, 303°, 304°, 305° oder 404° sein');
+    return {
+      start, end, center, selected,
+      reflected: 2 * center - selected,
+      leftSpan: selected - start,
+      rightSpan: end - selected,
+      wheelEnd: windingRouteAudit(end).endpointDegrees
+    };
+  }
+
+  function mirrorAddressAudit(selected, primecube) {
+    const mirror = mirrorProbeAudit(selected);
+    const address = mirror.selected;
+    const phase = (address - 1) % primecube.LAYER_AREA;
+    return {
+      mirror, address, phase,
+      cube: primecube.continuedCubeAddress(address),
+      wheelDegrees: windingRouteAudit(selected).endpointDegrees,
+      phaseDegrees: 360 * phase / primecube.LAYER_AREA
+    };
+  }
+
+  function drawMirrorWheel(canvas, state) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const cx = 160, cy = 100, radius = 73, radians = Math.PI / 180;
+    const point = (angle, distance = radius) => [
+      cx + distance * Math.cos(angle * radians),
+      cy - distance * Math.sin(angle * radians)
+    ];
+    const arc = (from, to, color, width) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, -from * radians, -to * radians, true);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 320, 200);
+    arc(0, 360, '#355461', 1);
+    ctx.strokeStyle = '#63818d';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let angle = 0; angle < 360; angle += 30) {
+      ctx.moveTo(...point(angle, radius - 4));
+      ctx.lineTo(...point(angle, radius + 4));
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f0c63c';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(...point(state.center + 180));
+    ctx.lineTo(...point(state.center));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    arc(state.start, state.selected, '#52d7e6', 5);
+    arc(state.selected, state.end, '#f068af', 5);
+    const dot = (angle, color, size) => {
+      ctx.beginPath();
+      ctx.arc(...point(angle), size, 0, 2 * Math.PI);
+      ctx.fillStyle = color;
+      ctx.fill();
+    };
+    dot(state.start, '#52d7e6', 4);
+    dot(state.end, '#f068af', 4);
+    dot(state.selected, '#e8f0f2', 4);
+
+    ctx.font = '600 13px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const [angle, label, color] of [
+      [state.start, state.start, '#a6ecf5'],
+      [state.end, state.wheelEnd, '#f5a2cf'],
+      [state.center, state.center, '#f0c63c']
+    ]) {
+      ctx.fillStyle = color;
+      ctx.fillText(`${label}°`, ...point(angle, radius + 19));
+    }
+  }
+
+  function drawMirrorCube(canvas, {cube}, size) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const cell = 13, grid = cell * size, left = 89, top = 25;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 320, 200);
+    ctx.fillStyle = '#10232c';
+    ctx.fillRect(left, top, grid, grid);
+    ctx.fillStyle = '#f0c63c';
+    ctx.fillRect(left + cube.x * cell, top + (size - 1 - cube.y) * cell, cell, cell);
+    ctx.beginPath();
+    for (let i = 0; i <= size; i++) {
+      ctx.moveTo(left + cell * i, top);
+      ctx.lineTo(left + cell * i, top + grid);
+      ctx.moveTo(left, top + cell * i);
+      ctx.lineTo(left + grid, top + cell * i);
+    }
+    ctx.strokeStyle = '#355461';
+    ctx.stroke();
+    ctx.font = '600 13px ui-monospace, monospace';
+    ctx.fillStyle = '#a6ecf5';
+    ctx.fillText('x →', left + grid - 28, top + grid + 20);
+    ctx.fillText('y ↑', left - 37, top + 12);
+    ctx.fillText(`Deck ${cube.z}`, left + 40, top + grid + 20);
+  }
+
+  function drawMirrorHelix(canvas, {address, mirror}, period) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const axis = 172;
+    const level = index => 166 - 51 * (index / period - 1);
+    const point = n => {
+      const index = n - 1, angle = 2 * Math.PI * index / period;
+      return [axis + 75 * Math.cos(angle), level(index) + 10 * Math.sin(angle)];
+    };
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 320, 200);
+    ctx.strokeStyle = '#355461';
+    ctx.beginPath();
+    ctx.moveTo(axis, 18);
+    ctx.lineTo(axis, 176);
+    ctx.stroke();
+    ctx.font = '600 13px ui-monospace, monospace';
+    ctx.fillStyle = '#a6ecf5';
+    for (let deck = Math.floor((mirror.start - 1) / period); deck <= Math.floor((mirror.end - 1) / period); deck++) {
+      const y = level(deck * period);
+      ctx.beginPath();
+      ctx.ellipse(axis, y, 75, 10, 0, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.fillText(`Deck ${deck}`, 31, y + 4);
+    }
+    ctx.beginPath();
+    ctx.moveTo(...point(mirror.start));
+    for (let n = mirror.start + 1; n <= mirror.end; n++) ctx.lineTo(...point(n));
+    ctx.strokeStyle = '#52d7e6';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    for (const n of new Set([...PI_MIRROR_ANCHORS, address])) {
+      ctx.beginPath();
+      ctx.arc(...point(n), n === address ? 6 : 3.5, 0, 2 * Math.PI);
+      ctx.fillStyle = n === address ? '#f0c63c' : '#a6ecf5';
+      ctx.fill();
+    }
+  }
+
+  function mountMirrorProbe(doc, primecube) {
+    const host = doc.getElementById('piMirror304');
+    if (!host || !primecube) return;
+    mountHodgeMirror(doc.getElementById('piHodgeMirror'));
+    const buttons = [...host.querySelectorAll('[data-pi-mirror-choice]')];
+    const canvas = host.querySelector('[data-pi-mirror-wheel]');
+    const track = host.querySelector('[data-pi-mirror-track]');
+    const left = host.querySelector('[data-pi-mirror-left]');
+    const right = host.querySelector('[data-pi-mirror-right]');
+    const wheelPoint = host.querySelector('[data-pi-mirror-wheel-point]');
+    const readout = host.querySelector('[data-pi-mirror-readout]');
+    const cubeCanvas = host.querySelector('[data-pi-mirror-cube]');
+    const helixCanvas = host.querySelector('[data-pi-mirror-helix]');
+    const cubePoint = host.querySelector('[data-pi-mirror-cube-point]');
+    const cubeLink = host.querySelector('[data-pi-mirror-cube-link]');
+    const phase = host.querySelector('[data-pi-mirror-phase]');
+    const step = host.querySelector('[data-pi-mirror-step]');
+    const result = host.querySelector('[data-pi-mirror-result]');
+    const offsetReadout = host.querySelector('[data-pi-mirror-offset]');
+    const initialPrompt = result.textContent;
+    const degrees = new Intl.NumberFormat('de-DE', {maximumFractionDigits: 6, minimumFractionDigits: 6});
+    let active, replay = [];
+
+    function render(selected) {
+      active = mirrorAddressAudit(selected, primecube);
+      const {mirror: state, address, cube, wheelDegrees, phaseDegrees} = active;
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(Number(button.value) === selected));
+      }
+      track.style.gridTemplateColumns = `minmax(0, ${state.leftSpan}fr) minmax(0, ${state.rightSpan}fr)`;
+      left.textContent = state.leftSpan ? `${state.leftSpan}°` : '';
+      right.textContent = state.rightSpan ? `${state.rightSpan}°` : '';
+      wheelPoint.textContent = `Quelle ${selected}° · Rad ${wheelDegrees}°`;
+      readout.textContent = `${state.start}° + ${state.leftSpan}° = ${state.selected}° · ${state.selected}° + ${state.rightSpan}° = ${state.end}°`;
+      if (offsetReadout) {
+        const offset = selected - state.center;
+        const signedOffset = offset < 0 ? `−${-offset}` : offset > 0 ? `+${offset}` : '0';
+        offsetReadout.textContent = `Fixpunkt ${state.center}° · Winkelversatz ${signedOffset}°`;
+      }
+      cubePoint.textContent = `Adresse ${address} · (x, y, z) = (${cube.x}, ${cube.y}, ${cube.z})`;
+      cubeLink.href = `A0_PRIMECUBE_GAP_FOLD_LAB.html?pc-address=${address}#primecube-workbench`;
+      phase.textContent = `Phase ${active.phase} von ${primecube.LAYER_AREA} · ${degrees.format(phaseDegrees)}°`;
+      drawMirrorWheel(canvas, state);
+      drawMirrorCube(cubeCanvas, active, primecube.CUBE_SIZE);
+      drawMirrorHelix(helixCanvas, active, primecube.LAYER_AREA);
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        replay = [];
+        render(Number(button.value));
+        result.textContent = initialPrompt;
+      });
+    }
+    step.addEventListener('click', () => {
+      if (replay.length !== 2) replay = [active];
+      render(active.mirror.reflected);
+      replay.push(active);
+      const trace = replay.map(state => `${state.mirror.selected}°`).join(' → ');
+      if (replay.length === 2) {
+        result.textContent = active.mirror.selected === active.mirror.center
+          ? `${trace} · Fixpunkt. Noch einmal spiegeln, um den Rücklauf zu prüfen.`
+          : `${trace} · Noch einmal spiegeln, um den Rücklauf zu prüfen.`;
+        return;
+      }
+      const [origin] = replay;
+      const matches = active.mirror.selected === origin.mirror.selected && active.address === origin.address
+        && active.phase === origin.phase && ['x', 'y', 'z'].every(axis => active.cube[axis] === origin.cube[axis]);
+      result.textContent = matches
+        ? `${trace} · Rücklauf bestätigt. Quellwinkel, Cube‑Adresse und Phase stimmen wieder.`
+        : `${trace} · Rücklauf fehlgeschlagen.`;
+    });
+    const query = new URLSearchParams(doc.location?.search);
+    const requested = buttons.find(button => button.value === query.get('pi-mirror'));
+    const returnToStation = host.querySelector('[data-pi-mirror-station]');
+    if (returnToStation && query.get('return') === 'primecube-113') returnToStation.hidden = false;
+    render(requested ? Number(requested.value) : 303);
+  }
+
+  function mountHodgeMirror(host) {
+    if (!host) return;
+    const examples = {
+      quintic: { pair: [1, 101], labels: ['Quintik', 'Spiegelquintik'] },
+      'tian-yau': { pair: [6, 9], labels: ['Tian–Yau', 'Gespiegeltes Paar'] }
+    };
+    const choices = [...host.querySelectorAll('[data-pi-hodge-choice]')];
+    const points = [...host.querySelectorAll('[data-pi-hodge-point]')];
+    const references = [...host.querySelectorAll('[data-pi-hodge-reference]')];
+    const pair = host.querySelector('[data-pi-hodge-pair]');
+    const height = host.querySelector('[data-pi-hodge-height]');
+    const chi = host.querySelector('[data-pi-hodge-chi]');
+    const chartHeight = host.querySelector('[data-pi-hodge-chart-height]');
+    const result = host.querySelector('[data-pi-hodge-result]');
+    const signedChi = value => value < 0 ? `−${-value}` : `+${value}`;
+    let activeExample;
+    let h11, h21;
+
+    function render() {
+      const mirrored = h11 !== activeExample.pair[0];
+      pair.textContent = `(${h11}, ${h21})`;
+      height.textContent = h11 + h21;
+      chi.textContent = signedChi(2 * (h11 - h21));
+      points[0].dataset.active = String(!mirrored);
+      points[1].dataset.active = String(mirrored);
+    }
+
+    function selectExample(key) {
+      activeExample = examples[key];
+      [h11, h21] = activeExample.pair;
+      const originalChi = 2 * (h11 - h21);
+      chartHeight.textContent = `Höhe ${h11 + h21}`;
+      points.forEach((point, index) => {
+        point.querySelector('[data-pi-hodge-name]').textContent = activeExample.labels[index];
+        point.querySelector('[data-pi-hodge-tick]').textContent = signedChi(index ? -originalChi : originalChi);
+      });
+      for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.piHodgeChoice === key));
+      for (const reference of references) reference.hidden = reference.dataset.piHodgeReference !== key;
+      render();
+      result.textContent = `${activeExample.labels[0]} · Zweimal spiegeln prüft den Rücklauf.`;
+    }
+
+    for (const choice of choices) choice.addEventListener('click', () => selectExample(choice.dataset.piHodgeChoice));
+    host.querySelector('[data-pi-hodge-step]').addEventListener('click', () => {
+      [h11, h21] = [h21, h11];
+      render();
+      result.textContent = h11 === activeExample.pair[0]
+        ? `${activeExample.labels[0]} · Rücklauf bestätigt. Hodge‑Paar, Höhe und χ haben wieder ihre Startwerte.`
+        : `${activeExample.labels[1]} · Noch einmal spiegeln prüft den Rückweg zum Ausgangspaar.`;
+    });
+    selectExample('quintic');
+  }
   const BINDING_ZIPPER=Object.freeze({
     status:'SOURCE_BOUND_BINDING_GRAMMAR_VIEW',
     domains:Object.freeze(['D_MINUS','D_PLUS']),
@@ -190,6 +671,124 @@
   function ovalPhiSamplingAudit(phaseDegrees=0){if(!Number.isFinite(phaseDegrees))throw new TypeError('finite phase required');const phase=((phaseDegrees%360)+360)%360,radians=phase*Math.PI/180,a=1.18+.1*Math.sin(radians),b=.78-.07*Math.sin(radians),point=theta=>[a*Math.cos(theta),b*Math.sin(theta)],platinum=Array.from({length:OVAL_PHI_SAMPLER.platinumSamples},(_,i)=>({index:i,theta:Math.PI*2*i/OVAL_PHI_SAMPLER.platinumSamples,point:point(Math.PI*2*i/OVAL_PHI_SAMPLER.platinumSamples)})),iridium=Array.from({length:OVAL_PHI_SAMPLER.iridiumSamples},(_,i)=>({index:i,theta:Math.PI*2*i/OVAL_PHI_SAMPLER.iridiumSamples,point:point(Math.PI*2*i/OVAL_PHI_SAMPLER.iridiumSamples)})),coincidenceResidual=Math.max(...iridium.map((sample,i)=>distance(sample.point,platinum[i*2].point))),area=Math.PI*a*b;return{schema:'a0.oval-phi-dual-sampler/1.0.0',status:coincidenceResidual<=1e-12?'PASS_SHARED_OVAL_TWO_TO_ONE_SAMPLING':'FAIL_OVAL_SAMPLE_ALIGNMENT',phaseDegrees:phase,phaseRadians:radians,oval:{semiMajor:a,semiMinor:b,area,parameterization:OVAL_PHI_SAMPLER.path},sampling:{platinum:{count:platinum.length,role:'FAST_READER_2',points:platinum},iridium:{count:iridium.length,role:'BASE_READER_1',points:iridium},ratio:OVAL_PHI_SAMPLER.samplingRatio,sharedSamples:iridium.length,platinumOnlySamples:platinum.length-iridium.length,coincidenceResidual},symbols:{phase:'phi = display phase',goldenRatio:'varphi = (1+sqrt(5))/2 reference only'},roles:OVAL_PHI_SAMPLER,claims:OVAL_PHI_SAMPLER.claims,sourceGeometryChanged:false,newCanonicalIds:[],relationChanges:[]};}
   function analyze(scale=1.8){if(!Number.isFinite(scale)||scale<=0)throw new TypeError('positive finite scale required');const outer=scalePoints(scale),centroid=mean(INNER),outerCentroid=mean(outer),residual=Math.max(...INNER.map((p,i)=>Math.abs(norm(outer[i])/norm(p)-scale))),degree=INNER.map((_,i)=>SHELL_EDGES.filter(e=>e.includes(i)).length),edgeLength=distance(INNER[SHELL_EDGES[0][0]],INNER[SHELL_EDGES[0][1]]),zeroBand=mobiusAudit(),reactor=reactorAudit(),klein=kleinAudit(),fourier=fourierSliceAudit();return{schema:'a0.platinum-iridium-pi-lens/1.9.0',status:INNER.length===12&&outer.length===12&&SHELL_EDGES.length===30&&degree.every(d=>d===5)&&residual<=1e-12&&zeroBand.status==='PASS_ONE_TURN_FLIP_TWO_TURN_RETURN'&&reactor.status==='PASS_CONCEPTUAL_REACTOR_GEOMETRY'&&klein.status==='PASS_KLEIN_SEAM_IDENTIFICATIONS'&&fourier.status==='PASS_PARSEVAL_MOBIUS_BOUNDARY_DFT'?'PASS_EXACT_SOURCE_GEOMETRY':'FAIL_GEOMETRY',identity:'ART:A0:MATHEMATICAL_JOINTS',parameters:{phi:PHI,iridiumScale:scale},counts:{inner:INNER.length,outer:outer.length,bridges:INNER.length,hingePins:INNER.length,shellEdgesPerLayer:SHELL_EDGES.length,vertexDegree:degree[0]},metrics:{innerEdgeLength:edgeLength,outerEdgeLength:edgeLength*scale,edgeRatio:scale,radialBridgeLength:Math.abs(scale-1)*norm(INNER[0])},roles:{state:roleFor(scale),crossingAt:1,visual3:{c8:'PROJECTED_DISPLAY_FRAME',xy:'ORIENTATION_CROSS',c9:'NINE_SECTOR_VIEW',qGate:['X','XI','XII'],yenGate:'LOCAL_DISPLAY_GATE',zorae:'RED_Z_ROCKER_DISPLAY_AXIS'},metalRelay:{sequence:METAL_RELAY.map(x=>`${x.symbol}${x.atomicNumber}`),mercurySeam:mercurySeamState(scale),mobiusZeroBand:zeroBand,foldHypothesis:{status:'OWNER_HYPOTHESIS_UNTESTED',assignments:METAL_FOLD_HYPOTHESIS.map(x=>`${x.symbol}:${x.gon}-GON`),sourceGeometryChanged:false}},mobiusReactor:reactor,kleinFlip:klein,fourierSlice:fourier,kleinLotusGlb:KLEIN_LOTUS_GLB,lightCascade:{status:'SOURCE_BOUND_OPTICAL_CHANNEL_VIEW_ONLY',channels:LIGHT_CASCADE_CHANNELS,sourceGeometryChanged:false},sourceCabinet:{...SOURCE_CABINET,sourceGeometryChanged:false}},centroids:{inner:centroid,outer:outerCentroid},scaleResidual:residual,source:SOURCE,identityReuse:['ART:A0:MATHEMATICAL_JOINTS','MOD:ORIENTATION_DEMONSTRATORS'],sourceReuse:['SRC:A0OE:TRIPLESIX_S3_CUBE_GRID_FOLD_AUDIT','EXISTING_RED_BALLOON_SOURCE_LINE',...MOBIUS_ZERO_BAND.sourceReuse],newCanonicalIds:[],relationChanges:[],claimBoundary:'Interactive reconstruction of a recovered synthetic geometry. Shell edges are exact nearest-neighbour consequences of the recovered coordinates. Ir77, Pt78, Au79 and Hg80 are exact atomic-number labels used as a local display relay; they do not establish material implementation. The Hg80 seam is a display membrane at the scale-role crossing, not a simulated mercury surface. The 0-Band is a verified Möbius parameterization: one turn reverses the transverse coordinate, two turns return it, and its boundary is one closed loop. CON-DAO is a reused typed flip-operator overlay, Hg80 is a seam address and zero is a closure address; none creates a new body identity, source-geometry change or graph relation. The Möbius Reactor is a conceptual dynamic view of that same band. The Klein Flip is a verified Figure-8 immersion with periodic and orientation-reversing seam identifications, zero quotient-boundary components and a necessary R3 self-intersection; it establishes no energy pathway, cosmic topology or physical bottle. Visual 8 computes a discrete Fourier transform of a declared scalar projection of the verified 4pi Möbius boundary; orange is magnitude, purple is phase, and phi is a reference ring only, not a generator law or physical spectrum. The audited lotus GLB contains two disconnected closed welded components with Euler characteristics 0 and 2; its visible zipfel is an overlay or projection feature, not an open boundary or one connected Klein surface. White E-axis, orange Golden Hour, purple Pluto Time and Q-degree are local display addresses; they establish no calibrated energy axis, astronomical clock, tachyon, energy-generation or physical-apparatus claim. Metal-to-n-gon assignments are an untested owner hypothesis and are not derived from the 12+12 source geometry or established as frequency, crystallographic, chemical or physical law. Hg 253.7 nm UV-C and the listed visible mercury lines are spectral anchors; phosphor conversion is a separate interface layer. Pure neon is orange-red. Cyan or magenta requires coating, gas mixture or display palette. C1/C2/C3, Neon Drift and compressed light are local display roles without a measured compression mechanism. The Triple Gate Source Cabinet is a read-only historical source binding. RNCG stations, Triple-Lambda labels, TripleSix axes, Red Thread and Red Balloon remain separate display and provenance roles; juxtaposition creates no numerical identity, shared physical mechanism or new graph relation. C8, X/Y, C9, X/XI/XII at the local yen gate, Q plus/minus and the red ZORAE Z-rocker are projected display roles only. ZORAE is a visual name with no Zodiac identification. Loki View is a local mnemonic for reversible role exchange only; no material, geographic, astronomical, frequency or physical coupling is established.'};}
   function rotate(p,rx,ry,rz=0){let[x,y,z]=p;let c=Math.cos(rx),s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(ry);s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(rz);s=Math.sin(rz);return[x*c-y*s,x*s+y*c,z];}
+
+  function mountShowcase(doc) {
+    const root = doc.getElementById('piShowcase');
+    if (!root) return;
+    const canvas = root.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    const slider = root.querySelector('#piShowcaseAngle');
+    const orientation = root.querySelector('#piShowcaseOrientation');
+    const caption = root.querySelector('figcaption');
+    const presets = [...root.querySelectorAll('[data-pi-showcase-angle]')];
+    const panels = [...root.querySelectorAll('[data-pi-showcase-panel]')];
+    const turn = 2 * Math.PI;
+    const cyan = '#6bdbe6';
+    const gold = '#ffdb77';
+    let active = 'mobius';
+
+    function project(point, center, scale, tilt) {
+      const [x, y, z] = rotate(point, 0, tilt);
+      return [center + scale * x, 165 - scale * (.53 * y + .85 * z)];
+    }
+
+    function path(points, color, width = 1, dash = []) {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+
+    function curve(sample, color, width) {
+      path(Array.from({ length: 121 }, (_, i) => sample(turn * i / 120)), color, width);
+    }
+
+    function arrow(from, tip, color, dash = []) {
+      const angle = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
+      const wing = offset => [tip[0] - 11 * Math.cos(angle + offset), tip[1] - 11 * Math.sin(angle + offset)];
+      path([from, tip], color, 3, dash);
+      path([wing(-.55), tip, wing(.55)], color, 2.5);
+    }
+
+    function drawMobius(degrees) {
+      const u = degrees * Math.PI / 180;
+      const plot = (along, across) => project(mobiusPoint(along, across), 320, 145, .46);
+      const width = MOBIUS_ZERO_BAND.halfWidth;
+      for (let i = 0; i < 36; i++) {
+        const along = turn * i / 36;
+        path([plot(along, -width), plot(along, width)], '#2b7884');
+      }
+      curve(t => plot(t, width), cyan, 2);
+      curve(t => plot(t, -width), cyan, 2);
+      curve(t => plot(t, 0), '#7896a5');
+      const start = plot(0, 0);
+      const current = plot(u, 0);
+      arrow(start, plot(0, .66), '#a3c4d2', [5, 5]);
+      arrow(current, plot(u, .47), gold);
+      ctx.beginPath();
+      ctx.arc(...current, 5, 0, turn);
+      ctx.fillStyle = gold;
+      ctx.fill();
+    }
+
+    function drawKleinLotus() {
+      const klein = (u, v) => project(kleinPoint(u, v), 200, 39, .53);
+      for (let i = 0; i < 16; i++) {
+        const t = turn * i / 16;
+        curve(u => klein(u, t), '#32818d');
+        curve(v => klein(t, v), cyan);
+      }
+      const sphere = (longitude, latitude) => project([
+        Math.cos(latitude) * Math.cos(longitude),
+        Math.cos(latitude) * Math.sin(longitude),
+        Math.sin(latitude)
+      ], 503, 70, .5);
+      for (let i = 1; i < 8; i++) {
+        const latitude = i * Math.PI / 8 - Math.PI / 2;
+        curve(t => sphere(t, latitude), '#9f8142');
+        curve(t => sphere(i * turn / 8, t), gold);
+      }
+      ctx.font = '600 18px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = cyan;
+      ctx.fillText('Klein-Flasche', 200, 312);
+      ctx.fillStyle = gold;
+      ctx.fillText('Lotus-Sphäre', 503, 312);
+    }
+
+    function render() {
+      const degrees = Number(slider.value);
+      if (active === 'mobius') {
+        const state = degrees === 0 ? 'Startpunkt und Startrichtung'
+          : degrees === 360 ? 'Startpunkt wieder erreicht · Richtung umgekehrt'
+            : degrees === 720 ? 'Startpunkt und Startrichtung wieder erreicht' : 'mitgeführter Querzeiger';
+        orientation.textContent = `${degrees}° · ${state}`;
+        presets.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.piShowcaseAngle) === degrees)));
+        caption.textContent = `Möbiusband · ${degrees}° · ${state}`;
+      } else {
+        caption.textContent = 'Schematische Ansicht · getrennte Klein-Flasche und Sphäre';
+      }
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (active === 'mobius') drawMobius(degrees);
+      else drawKleinLotus();
+    }
+
+    slider.addEventListener('input', render);
+    presets.forEach(button => button.addEventListener('click', () => {
+      slider.value = button.dataset.piShowcaseAngle;
+      render();
+    }));
+    root.querySelectorAll('[data-pi-showcase-step]').forEach(button => button.addEventListener('click', () => {
+      active = button.dataset.piShowcaseStep;
+      panels.forEach(panel => { panel.hidden = panel.dataset.piShowcasePanel !== active; });
+      render();
+      panels.find(panel => !panel.hidden).querySelector('h3').focus();
+    }));
+    render();
+  }
   function mountSourceCabinet(doc,win){const host=doc.getElementById('piTripleGateCabinet'),pipe=doc.getElementById('piPipeCanvas'),axis=doc.getElementById('piAxisCanvas');if(!host||!pipe||!axis)return null;const pipeCtx=pipe.getContext('2d'),axisCtx=axis.getContext('2d'),buttons=[...host.querySelectorAll('[data-pi-cabinet]')],panels=[...host.querySelectorAll('[data-pi-cabinet-panel]')],status=doc.getElementById('piCabinetStatus');let active='PIPE',raf=0,start=0;
     function fit(canvas,ctx){const dpr=Math.min(win.devicePixelRatio||1,2),w=Math.max(320,canvas.clientWidth|0),h=Math.max(420,canvas.clientHeight|0);if(canvas.width!==Math.floor(w*dpr)||canvas.height!==Math.floor(h*dpr)){canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);return[w,h];}
     function line(ctx,a,b,color,width=1,alpha=1,dash=[]){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore();}
@@ -199,7 +798,7 @@
     function drawAxis(t){const[w,h]=fit(axis,axisCtx),ctx=axisCtx,cx=w*.5,cy=h*.52,s=Math.min(w,h),phase=t*.00022;ctx.clearRect(0,0,w,h);ctx.fillStyle='#050b12';ctx.fillRect(0,0,w,h);for(let i=-8;i<=8;i++){line(ctx,[0,cy+i*s*.045],[w,cy+i*s*.015],'#4c6070',.7,.14);line(ctx,[cx+i*s*.065,0],[cx+i*s*.02,h],'#364b58',.7,.12)}const ring=s*.3;ctx.save();ctx.strokeStyle='#315c70';ctx.lineWidth=1;ctx.globalAlpha=.6;ctx.beginPath();ctx.ellipse(cx,cy,ring,ring*.42,0,0,Math.PI*2);ctx.stroke();ctx.restore();for(let i=0;i<71;i++){const a=i/71*Math.PI*2+phase,x=cx+Math.cos(a)*ring,y=cy+Math.sin(a)*ring*.42;ctx.beginPath();ctx.arc(x,y,i%12===0?3.2:1.6,0,Math.PI*2);ctx.fillStyle=i%12===0?'#f0c63c':'#48d9e8';ctx.globalAlpha=i%12===0?.95:.5;ctx.fill()}ctx.globalAlpha=1;line(ctx,[cx,cy+s*.36],[cx,cy-s*.43],'#48e7bd',3,.9);text(ctx,'F · DOME NORMAL',cx+10,cy-s*.4,'#48e7bd',9,'left');const ax=.92,ay=.39,len=s*.48;line(ctx,[cx-ax*len,cy+ay*len],[cx+ax*len,cy-ay*len],'#ffb547',3,.9);text(ctx,'TRIPLESIX · 66° / 99° / 69°',cx+ax*len*.58,cy-ay*len*.58-15,'#ffb547',9);ctx.save();ctx.strokeStyle='#ff5268';ctx.lineWidth=2.5;ctx.shadowColor='#ff5268';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(cx-ring*.98,cy+ring*.25);ctx.bezierCurveTo(cx-ring*.35,cy-ring*.72,cx+ring*.28,cy+ring*.7,cx+ring,cy-ring*.18);ctx.stroke();ctx.restore();text(ctx,'RED THREAD · VIEW PATH',cx,cy+ring*.63,'#ff6b7d',9);glow(ctx,cx,cy,s*.12,'rgba(240,198,60,1)');text(ctx,'MERCURY ↔ ERIS',cx,cy-10,'#081015',10);text(ctx,'OWNER GATE LABEL',cx,cy+8,'#081015',8);text(ctx,'LOCKS 42 · 42.6 · 71 · 137.036',cx,cy+s*.39,'#d3dfe2',9);}
     function select(next){if(!SOURCE_CABINET.tabs.includes(next))return;active=next;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.piCabinet===active)));panels.forEach(p=>{const show=p.dataset.piCabinetPanel===active;p.hidden=!show;p.classList.toggle('is-active',show)});status.textContent=active==='PIPE'?'PIPE CONSTELLATION · SOURCE-BOUND VIEW':active==='MACHINE'?'TRIPLESIX AXIS MACHINE · OFFLINE RETURN':'684 FILES · READ-ONLY INVENTORY';}
     buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.piCabinet)));function frame(t){if(!start)start=t;if(active==='PIPE')drawPipe(t-start);else if(active==='MACHINE')drawAxis(t-start);raf=win.requestAnimationFrame(frame)}select('PIPE');raf=win.requestAnimationFrame(frame);return{select,destroy(){win.cancelAnimationFrame(raf)},get state(){return{active}}};}
-  function mount(doc,win){const canvas=doc&&doc.getElementById('piCanvas');if(!canvas)return null;const cabinet=mountSourceCabinet(doc,win),ctx=canvas.getContext('2d'),host=doc.getElementById('piInstrument'),work=host.querySelector('.pi-work'),matrixWindow=doc.getElementById('piMatrixWindow'),els={status:doc.getElementById('piStatus'),auto:doc.getElementById('piAuto'),reset:doc.getElementById('piReset'),export:doc.getElementById('piExport'),scale:doc.getElementById('piScale'),scaleOut:doc.getElementById('piScaleOut'),maskPhase:doc.getElementById('piMaskPhase'),maskPhaseOut:doc.getElementById('piMaskPhaseOut'),maskRelation:doc.getElementById('piMaskRelation'),phaseEqualizer:doc.getElementById('piPhaseEqualizer'),windingPlay:doc.getElementById('piWindingPlay'),windingStep:doc.getElementById('piWindingStep'),windingReturn:doc.getElementById('piWindingReturn'),windingRoute:doc.getElementById('piWindingRoute'),windingState:doc.getElementById('piWindingState'),zipperProgress:doc.getElementById('piZipperProgress'),zipperProgressOut:doc.getElementById('piZipperProgressOut'),bindingView:doc.getElementById('piBindingView'),zipperState:doc.getElementById('piZipperState'),janusState:doc.getElementById('piJanusState'),platinum:doc.getElementById('piPlatinum'),iridium:doc.getElementById('piIridium'),shells:doc.getElementById('piShells'),bridges:doc.getElementById('piBridges'),axis:doc.getElementById('piAxis'),mercury:doc.getElementById('piMercury'),mobius:doc.getElementById('piMobius'),trace:doc.getElementById('piTrace'),role:doc.getElementById('piRole'),visualRole:doc.getElementById('piVisualRole'),visualReadout:doc.getElementById('piVisualReadout'),qGate:doc.getElementById('piQGate'),zorae:doc.getElementById('piZorae'),metalRelay:doc.getElementById('piMetalRelay'),mercurySeam:doc.getElementById('piMercurySeam'),mobiusAudit:doc.getElementById('piMobiusAudit'),mobiusBoundary:doc.getElementById('piMobiusBoundary'),reactorStatus:doc.getElementById('piReactorStatus'),qDegree:doc.getElementById('piQDegree'),eAxis:doc.getElementById('piEAxis'),goldenHour:doc.getElementById('piGoldenHour'),plutoTime:doc.getElementById('piPlutoTime'),kleinAudit:doc.getElementById('piKleinAudit'),kleinBoundary:doc.getElementById('piKleinBoundary'),kleinImmersion:doc.getElementById('piKleinImmersion'),fourierAudit:doc.getElementById('piFourierAudit'),fourierMode:doc.getElementById('piFourierMode'),lotusAudit:doc.getElementById('piLotusAudit'),lotusZipfel:doc.getElementById('piLotusZipfel'),foldHypothesis:doc.getElementById('piFoldHypothesis'),hgUv:doc.getElementById('piHgUv'),visibleReturn:doc.getElementById('piVisibleReturn'),neonDrift:doc.getElementById('piNeonDrift'),compressedLight:doc.getElementById('piCompressedLight'),edgeLengths:doc.getElementById('piEdgeLengths'),edgeRatio:doc.getElementById('piEdgeRatio'),pinSpan:doc.getElementById('piPinSpan'),residual:doc.getElementById('piResidual'),view:doc.getElementById('piView'),motion:[...doc.querySelectorAll('[data-pi-motion]')],visuals:[...doc.querySelectorAll('[data-pi-visual]')]};let rx=-.46,ry=.65,zoom=1,auto=true,motion='HOLD',visual='Q_PLUS_MINUS',drag=null,raf=0,last=0,reactorPhase=0,trail=[],windingDegrees=90,windingProgress=1,windingPlaying=false,bindingOrientation=0,zipperProgress=1;
+  function mount(doc,win){const canvas=doc&&doc.getElementById('piCanvas');if(!canvas)return null;mountShowcase(doc);mountMirrorProbe(doc,win.A0PrimecubeModel);const cabinet=mountSourceCabinet(doc,win),ctx=canvas.getContext('2d'),host=doc.getElementById('piInstrument'),work=host.querySelector('.pi-work'),matrixWindow=doc.getElementById('piMatrixWindow'),els={status:doc.getElementById('piStatus'),auto:doc.getElementById('piAuto'),reset:doc.getElementById('piReset'),export:doc.getElementById('piExport'),scale:doc.getElementById('piScale'),scaleOut:doc.getElementById('piScaleOut'),maskPhase:doc.getElementById('piMaskPhase'),maskPhaseOut:doc.getElementById('piMaskPhaseOut'),maskRelation:doc.getElementById('piMaskRelation'),phaseEqualizer:doc.getElementById('piPhaseEqualizer'),windingPlay:doc.getElementById('piWindingPlay'),windingStep:doc.getElementById('piWindingStep'),windingReturn:doc.getElementById('piWindingReturn'),windingRoute:doc.getElementById('piWindingRoute'),windingState:doc.getElementById('piWindingState'),zipperProgress:doc.getElementById('piZipperProgress'),zipperProgressOut:doc.getElementById('piZipperProgressOut'),bindingView:doc.getElementById('piBindingView'),zipperState:doc.getElementById('piZipperState'),janusState:doc.getElementById('piJanusState'),platinum:doc.getElementById('piPlatinum'),iridium:doc.getElementById('piIridium'),shells:doc.getElementById('piShells'),bridges:doc.getElementById('piBridges'),axis:doc.getElementById('piAxis'),mercury:doc.getElementById('piMercury'),mobius:doc.getElementById('piMobius'),trace:doc.getElementById('piTrace'),role:doc.getElementById('piRole'),visualRole:doc.getElementById('piVisualRole'),visualReadout:doc.getElementById('piVisualReadout'),qGate:doc.getElementById('piQGate'),zorae:doc.getElementById('piZorae'),metalRelay:doc.getElementById('piMetalRelay'),mercurySeam:doc.getElementById('piMercurySeam'),mobiusAudit:doc.getElementById('piMobiusAudit'),mobiusBoundary:doc.getElementById('piMobiusBoundary'),reactorStatus:doc.getElementById('piReactorStatus'),qDegree:doc.getElementById('piQDegree'),eAxis:doc.getElementById('piEAxis'),goldenHour:doc.getElementById('piGoldenHour'),plutoTime:doc.getElementById('piPlutoTime'),kleinAudit:doc.getElementById('piKleinAudit'),kleinBoundary:doc.getElementById('piKleinBoundary'),kleinImmersion:doc.getElementById('piKleinImmersion'),fourierAudit:doc.getElementById('piFourierAudit'),fourierMode:doc.getElementById('piFourierMode'),lotusAudit:doc.getElementById('piLotusAudit'),lotusZipfel:doc.getElementById('piLotusZipfel'),foldHypothesis:doc.getElementById('piFoldHypothesis'),hgUv:doc.getElementById('piHgUv'),visibleReturn:doc.getElementById('piVisibleReturn'),neonDrift:doc.getElementById('piNeonDrift'),compressedLight:doc.getElementById('piCompressedLight'),edgeLengths:doc.getElementById('piEdgeLengths'),edgeRatio:doc.getElementById('piEdgeRatio'),pinSpan:doc.getElementById('piPinSpan'),residual:doc.getElementById('piResidual'),view:doc.getElementById('piView'),motion:[...doc.querySelectorAll('[data-pi-motion]')],visuals:[...doc.querySelectorAll('[data-pi-visual]')]};let rx=-.46,ry=.65,zoom=1,auto=true,motion='HOLD',visual='Q_PLUS_MINUS',drag=null,raf=0,last=0,reactorPhase=0,trail=[],windingDegrees=90,windingProgress=1,windingPlaying=false,bindingOrientation=0,zipperProgress=1;
     let bindingMicrotick=0,bindingTimer=null,bindingSound=false,bindingAudioContext=null,lastBindingBeat=-1;
     const bindingUi={play:doc.getElementById('piBindingPlay'),step:doc.getElementById('piBindingStep'),return:doc.getElementById('piBindingReturn'),sound:doc.getElementById('piBindingSound'),microtick:doc.getElementById('piBindingMicrotick'),microtickOut:doc.getElementById('piBindingMicrotickOut'),sequence:doc.getElementById('piBindingSequence'),cue:doc.getElementById('piBindingCue')};
     const phaseButtons=[...doc.querySelectorAll('[data-pi-phase]')],windingButtons=[...doc.querySelectorAll('[data-pi-winding]')],bindingButtons=[...doc.querySelectorAll('[data-pi-binding-angle]')],bindingBeatEls=[...doc.querySelectorAll('.pi-binding-beats span')],qChannelsOut=doc.getElementById('piQChannels'),phaseAddressOut=doc.getElementById('piPhaseAddress'),reduceMotion=Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -326,5 +925,5 @@
   function carrierAudit(){return{schema:'a0.carrier-comparison/1.1.0',status:'REJECT_GLOBAL_EQUIVALENCE_TYPE_AND_INVARIANT_MISMATCH',objects:[{name:'HOMOTHETIC_ICOSAHEDRAL_SHELL_PAIR',legacyLabel:'DUAL_POLYHEDRON',type:'TWO_ISOMORPHIC_ICOSAHEDRAL_GRAPHS_RELATED_BY_UNIFORM_SCALE_NOT_COMBINATORIAL_DUALS',boundary:'N/A'},{name:'MOBIUS',type:'NONORIENTABLE_2_MANIFOLD',boundary:1},{name:'KLEIN',type:'NONORIENTABLE_2_MANIFOLD',boundary:0},{name:'FOURIER',type:'TRANSFORM_OF_DECLARED_SIGNAL',boundary:'N/A'}],shellDisposition:{status:'VALIDATED_NEGATIVE_RESULT_NOT_COMBINATORIAL_DUAL',inner:{vertices:12,edges:30,faces:20},outer:{vertices:12,edges:30,faces:20},homothetyResidual:0,scale:1.8},exactMaps:[{from:'MOBIUS_4PI_BOUNDARY_SIGNAL',to:'FOURIER_COEFFICIENTS',map:'DFT',invertibleForFixedSampling:true}],unbuiltMaps:[{from:'MOBIUS',to:'KLEIN',map:'BOUNDARY_GLUING_CONSTRUCTION_NOT_IMPLEMENTED_IN_THIS_INSTRUMENT'}],disposition:'TYPED_INSTRUMENT_CHAIN_ONLY_NOT_OBJECT_EQUIVALENCE',newCanonicalIds:[],relationChanges:[]}}
   function numberLoopAudit(){const values=[213,196,199,207,213],deltas=values.slice(1).map((x,i)=>x-values[i]),sum=deltas.reduce((s,x)=>s+x,0),a=(values[2]-values[1])/(values[1]-values[0]),b=values[1]-a*values[0],affineResidual=Math.max(...values.slice(0,-1).map((x,i)=>Math.abs(a*x+b-values[i+1])));return{schema:'a0.number-loop/1.0.0',status:'PASS_CLOSED_DIFFERENCE_CHAIN_NO_UNIQUE_OPERATOR',values,deltas,deltaSum:sum,factorizations:{213:'3×71',196:'14²',199:'PRIME',207:'9×23'},closure:{explicitFinalEdgeRequired:true,closed:sum===0},operatorTests:{constantTranslation:deltas.every(x=>x===deltas[0]),singleAffineMap:{a,b,maxResidual:affineResidual,passes:affineResidual===0}},canonicalOperatorDeclared:false,interpretation:'HISTORICAL_ANNOTATED_PATH_NOT_DERIVED_DYNAMICAL_LAW',newCanonicalIds:[],relationChanges:[]}}
   function analyzeV2(scale=1.8){const base=analyze(scale),family=fourierFamilyAudit(),carrier=carrierAudit(),loop=numberLoopAudit(),maskPhase=maskPhaseRelationAudit(),windingRoutes=MASK_WINDING_ROUTES.map(route=>windingRouteAudit(route.signedDegrees)),binding=bindingZipperAudit(),piTurnSequence=piTurnSequenceAudit();return{...base,schema:'a0.platinum-iridium-pi-lens/2.4.0',roles:{...base.roles,fourierFamily:family,carrierAudit:carrier,numberLoop:loop,maskPhaseRelation:maskPhase,maskWindingRoutes:{status:'PASS_SIGNED_ROUTE_ENDPOINT_AND_HISTORY_SEPARATION',routes:windingRoutes,newCanonicalIds:[],relationChanges:[]},bindingZipper:binding,piTurnSequence,matrixHolonomy:{status:'EMBEDDED_PI_VISUAL_12',source:'A0_THREE_MATRIX_HOLONOMY_WORKBENCH.html?embed=pi',engine:'a0-three-matrix-holonomy.js',newCanonicalIds:[],relationChanges:[]}},claimBoundary:`${base.claimBoundary} The welded lotus χ=0 component is verified nonorientable crosscap-2, hence a Klein bottle rather than a torus; the χ=2 component is an orientable sphere, 2.7002 sampled units away with zero detected cross-component triangle intersections. The Fourier family covers declared x/y/z/radial signals plus 2D raster and 3D voxel Parseval checks; projection stability is measured, not assumed. Dual polyhedron, Möbius, Klein and Fourier are a typed instrument chain, not globally equivalent objects. The 213→196→199→207→213 path closes by explicit differences only and declares no canonical operator. Visual 12 embeds the source-bound three-matrix holonomy comparator as one PI-Lens window; it duplicates no matrix engine and creates no Penrose tiling, topology identity or graph relation. Visual 13 separates two mask loops, their exact circle-intersection area, a declared relative phase, complementary equalizer channels and a signed route record. +90 degrees and -270 degrees share endpoint 90 degrees modulo 360 but retain different direction and path history. 204 and 333 degrees remain declared addresses. The route is a display parameter, not angular velocity or physical rotation. Coil and magnetism language is analogy only: no electromagnetic simulation, force, energy or canonical relation is asserted. Visual 14 keeps D-minus and D-plus distinct, places a finite-width B-epsilon binding zone between them and uses the exact involution J(u)=1-u with fixed point one-half. Its source-bound 101 World Cube sequence maps 40 ticks to 120 microticks at 3 degrees each, with four exact 30-microtick quarter frames and five mnemonic beats per quarter. The optional browser synthesis is not a recording, resonance measurement, evidence source or new operator. Quarter-turn controls rotate the view only. Zipper, coupling, flow and religious or cultural figures are visual language, not a physical mechanism, mathematical identity, evidence claim or canonical operator.`}}
-  return{PHI,SOURCE,VISUAL_MODES,OVAL_PHI_SAMPLER,MASK_PHASE_RELATION,MASK_PHASE_ANCHORS,MASK_WINDING_ROUTES,BINDING_ZIPPER,WORLD_CUBE_JUKEBOX,METAL_RELAY,METAL_FOLD_HYPOTHESIS,LIGHT_CASCADE_CHANNELS,SOURCE_CABINET,MOBIUS_ZERO_BAND,MOBIUS_REACTOR,KLEIN_FLIP,KLEIN_LOTUS_GLB,MODULAR_SHADOW_FACE_PAIR,INNER,SHELL_EDGES,mean,norm,distance,edgeIndex,scalePoints,shadowFacePairGeometry,roleFor,mercurySeamState,mobiusPoint,mobiusBoundary,mobiusAudit,reactorState,reactorAudit,kleinPoint,kleinAudit,fourierSliceAudit,ovalPhiSamplingAudit,maskPhaseRelationAudit,windingRouteAudit,bindingZipperAudit,piTurnSequenceAudit,dftAudit,rasterSpectrum,fourierFamilyAudit,carrierAudit,numberLoopAudit,analyze:analyzeV2,rotate,mountSourceCabinet,mount};
+  return{PHI,SOURCE,VISUAL_MODES,OVAL_PHI_SAMPLER,MASK_PHASE_RELATION,MASK_PHASE_ANCHORS,MASK_WINDING_ROUTES,BINDING_ZIPPER,WORLD_CUBE_JUKEBOX,METAL_RELAY,METAL_FOLD_HYPOTHESIS,LIGHT_CASCADE_CHANNELS,SOURCE_CABINET,MOBIUS_ZERO_BAND,MOBIUS_REACTOR,KLEIN_FLIP,KLEIN_LOTUS_GLB,MODULAR_SHADOW_FACE_PAIR,INNER,SHELL_EDGES,mean,norm,distance,edgeIndex,scalePoints,shadowFacePairGeometry,roleFor,mercurySeamState,mobiusPoint,mobiusBoundary,mobiusAudit,reactorState,reactorAudit,kleinPoint,kleinAudit,fourierSliceAudit,ovalPhiSamplingAudit,maskPhaseRelationAudit,windingRouteAudit,mirrorProbeAudit,mirrorAddressAudit,bindingZipperAudit,piTurnSequenceAudit,dftAudit,rasterSpectrum,fourierFamilyAudit,carrierAudit,numberLoopAudit,analyze:analyzeV2,rotate,mountSourceCabinet,mountThfProbe,mount};
 });

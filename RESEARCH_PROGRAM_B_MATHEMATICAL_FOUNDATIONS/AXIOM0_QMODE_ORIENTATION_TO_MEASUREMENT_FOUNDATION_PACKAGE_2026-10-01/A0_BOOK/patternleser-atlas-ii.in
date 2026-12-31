@@ -1,0 +1,112 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pattern Reader · Atlas II | NEXAH A0</title>
+<style>
+*{box-sizing:border-box}html{background:#071722;color:#d9e7ea;font:16px/1.56 system-ui;--mint:#8fe5d6;--gold:#ffcf88;--line:#294758;--ink:#fff2da}body{max-width:1510px;margin:auto;padding:0 clamp(16px,4vw,70px) 55px}a,button,summary{color:var(--mint);text-decoration:none;cursor:pointer}a:hover,summary:hover{color:var(--gold);text-decoration:underline}button{background:#102a38;border:1px solid #416472;border-radius:7px;padding:8px 14px;font:inherit}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}nav,footer,.line,header{display:flex;align-items:center;gap:12px 23px;flex-wrap:wrap}nav,header,footer,.line{font-size:.92rem;font-weight:550}header{padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:20px}header a:first-child{margin-right:auto;color:var(--ink);letter-spacing:.14em}small,.kicker{display:block;font:600 12px/1.55 system-ui;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}h1,h2,h3{font:400 clamp(31px,3vw,49px)/1.1 Georgia,serif;color:var(--ink);text-wrap:balance;margin:.48em 0}h2{font-size:clamp(23px,2.2vw,34px)}h3{font-size:22px}p{margin:12px 0 20px}main:focus{outline:none}.cover{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:1.5rem;padding:clamp(23px,4vw,72px);outline:1px solid #907a50;outline-offset:-9px;border:1px solid #aa905b;background:radial-gradient(ellipse at 74% 48%,#124452,#081d2b 53%,#06131e)}.cover h1{font-size:clamp(46px,6.1vw,98px);letter-spacing:-.045em;margin:.26em 0}.cover p{font:italic clamp(24px,2.8vw,42px)/1.19 Georgia;color:#b5dfd9;max-width:21ch;margin:0 0 28px}.cover svg{width:100%;display:block;max-height:53vh}.cover nav{margin-top:26px}.turn{background:var(--gold);color:#071722!important;padding:10px 16px;border-radius:6px;display:inline-block;font-weight:650}.line{justify-content:space-between;margin:18px 0}.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tile{background:#0d2533;border:1px solid var(--line);border-radius:11px;overflow:hidden;padding-bottom:18px;display:block;color:#c5dbe2}.tile:hover{border-color:var(--gold);text-decoration:none}.tile img{display:block;width:100%;aspect-ratio:1.72;object-fit:contain;background:#05151f;margin-bottom:18px}.tile :is(h2,small,p){margin-inline:19px}.tile p{margin-bottom:0}.page{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(295px,1fr);align-items:start;gap:clamp(18px,3vw,55px)}.page figure{margin:0;min-width:0;position:sticky;top:15px}.art{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#071a25;cursor:zoom-in;padding:0;overflow:hidden}.art img{width:100%;display:block;max-height:72vh;object-fit:contain}.page h1{font-size:clamp(30px,3vw,48px)}.lead{font:clamp(20px,1.65vw,27px)/1.4 Georgia;color:#ecf0e9}figcaption{margin-top:10px;font-size:14px;color:#a6c1cd}.probe{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}.probe a{padding:9px 13px;border:1px solid #396072;background:#112f40;border-radius:6px}.leaf{max-width:740px;margin:36px auto}.leaf p{font:clamp(19px,2vw,24px)/1.55 Georgia;margin:1.05em 0}.leaf p:last-child{color:var(--gold);font-style:italic}.leaf svg{display:block;max-width:230px;margin:auto}.index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 34px}.index section{border-top:1px solid var(--line);padding:16px 0}.index a{display:block;padding:7px 0}.index .trial{display:inline-block;background:#102d3e;border-radius:4px;padding:4px 9px;margin:2px 6px 6px 0;font-size:14px}.rail{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 26px}.rail a{min-width:34px;text-align:center;padding:5px;font:14px system-ui;border:1px solid var(--line);border-radius:4px}.rail a[aria-current]{background:var(--gold);color:#091d27}footer{margin-top:35px;padding-top:20px;border-top:1px solid var(--line)}dialog{width:98vw;height:96vh;max-width:none;max-height:none;background:#061521;color:#eee;border:1px solid #456678;border-radius:10px;padding:10px}dialog::backdrop{background:#020811eb}dialog div{height:calc(100% - 60px);overflow:auto}dialog img{width:100%;height:100%;object-fit:contain;display:block}dialog .big img{width:max(1550px,170%);height:auto}dialog nav{justify-content:end;gap:6px;margin-bottom:8px}dialog button{padding:6px 11px}dialog b{margin-right:auto}
+@media(max-width:900px){.shelf{grid-template-columns:1fr 1fr}.page{grid-template-columns:1fr}.page figure{position:static}.page img{max-height:62vh}.cover{gap:4px}.cover h1{font-size:46px}}
+@media(max-width:660px){header{gap:9px 16px;font-size:13px}header a:first-child{width:100%}.cover,.shelf,.index{grid-template-columns:1fr}.cover{text-align:center}.cover p{margin:6px auto 16px;font-size:23px}.cover svg{grid-row:1;width:min(61vw,230px);margin:auto}.cover h1{font-size:clamp(31px,9vw,46px)}.cover nav{justify-content:center;gap:13px;margin-top:16px}.line{gap:7px;font-size:14px}.line .turn{padding:8px 10px}.line small{font-size:10px;letter-spacing:.07em}.rail{gap:5px}small{font-size:11px}.leaf{margin:26px 0}dialog b{font-size:12px}.page{gap:12px}.page h1{margin-top:10px}}
+</style></head>
+<body><header><a href="#cover">A0　/　PATTERN READER</a><a href="#inhalt">Inhalt</a><a href="#versuche">27 Versuche</a><a href="A0_SCIENCE.html?view=patternleser#pr-guide">Zum Labor ↗</a></header>
+<main id="book" tabindex="-1"></main>
+<footer><a href="A0_PATTERNLESER_ATLAS.html">Atlas I · Original</a><a href="A0_SCIENCE.html?view=patternleser#patternleser-gallery">Galerie</a><a href="A0_SCIENCE.html?view=patternleser#patternleser-facts">Factsheet</a><a href="A0_RESEARCH_DESK.html#patternleser-atlas">Science Desk</a><a href="../../../../90%20DATA%20ARTIFACTS/MIWA-ARCHY-Metrics/CHRONOS-Atlas-Ausgabe-04.html">CHRONOS · Atlas IV ↗</a></footer>
+<dialog id="zoom" aria-label="Tafel vergrößern"><nav><b></b><button id="enlarge">Zoom +</button><button id="close">Schließen</button></nav><div><img alt=""></div></dialog>
+<script type="application/json" id="data">@@PAYLOAD@@</script>
+<script>
+const {plates,trials}=JSON.parse(document.getElementById('data').textContent)
+const chapters=[
+ ['I',1,2,'Die Form','Wie können zwei Körper dasselbe Muster hinterlassen?'],
+ ['II',3,6,'Die erste Marke','Eine goldene Ecke gibt uns die Richtung im Raum.'],
+ ['III',7,10,'Bilder ohne Uhr','Wir finden die Mitte. Welches Bild kam zuerst?'],
+ ['IV',11,13,'Der letzte Punkt','Wir nehmen die Erinnerung zurück, bis nur ein Winkel bleibt.'],
+ ['V',14,17,'An der Grenze','Ein Hundertstelgrad kann die Entscheidung ändern.'],
+ ['VI',18,22,'Der Rückweg','Was geschieht, wenn sich der Maßstab selbst bewegt?'],
+ ['VII',23,24,'Ein Hundertstelgrad','Wie genau muss der Ring sein, um zwei Geschichten zu trennen?']]
+const cues=[
+ 'Zwei Wege beginnen und enden am selben Ort. Decke die mittlere Spalte ab. Was kannst du jetzt noch über den Weg sagen?',
+ 'Zähle zuerst die Plätze auf dem Ring und dann die besetzten Orte. Das Spektrum lässt mehrere Belegungen zu. Welche Zusatzregel macht aus den Punkten einen Körper?',
+ 'Beide Oktaeder sind noch möglich. Schau auf das Vorzeichen der ersten Fourier-Komponente. Wo beginnt die Zählung?',
+ 'Lass die Markierung für den Anfang verschwinden. Wie weit musst du A verschieben, bis es auf B liegt?',
+ 'Jetzt bekommst du das vorige Bild zurück. Der Bildwechsel ist sichtbar. Kannst du auch sagen, welche Form zuerst da war?',
+ 'Stell dir eine gerade Linie durch Cubit vor. Was verrät dir die goldene Spitze, das die Linie allein verschweigt?',
+ 'Die goldene Ecke bleibt. Nimm die Zeitstempel weg und lege die beiden Bilder in umgekehrter Reihenfolge hin.',
+ 'Ein drittes Bild kommt hinzu. Wenn jeder Schritt eine Vierteldrehung war, welches Bild muss zwischen den beiden anderen liegen?',
+ 'Der erste Schritt könnte kurz oder lang gewesen sein. Was ändert sich, wenn du seine Länge schon vorher kennst?',
+ 'Ersetze die Drehungen durch Größenwechsel. Lies die drei Ringe von außen nach innen und dann zurück.',
+ 'Auf jedem neuen Ring ist etwas vom vorigen zu sehen. Verfolge die violetten Kopien. Was musst du über ihre Herkunft wissen?',
+ 'Lösche alle Kopien bis auf einen Punkt auf dem mittleren Ring M. Auf welchen der beiden anderen Ringe passt sein Abstand zu Cubit?',
+ 'Nun sind alle Ringe gleich groß. Der Abstand hilft nicht mehr. Folge der Richtung des einen verbliebenen Punktes.',
+ 'Schiebe die Spur von A aus in Richtung B. An welcher Stelle ist der Weg zu beiden gleich lang?',
+ 'Der Punkt wird zum schmalen Band. Reicht es schon, wenn nur der Mittelpunkt auf der Seite von A liegt?',
+ 'Zwischen Gold und Violett hat sich der Winkel verändert. Welche der beiden Marken ist gewandert? Sieh auf die Ringe.',
+ 'Bewege beide Marken gemeinsam. Ihre Differenz ist wieder null. Wo siehst du die Bewegung trotzdem?',
+ 'Eine blaue Marke hält die Ausgangsrichtung fest. Vergleiche die Bewegung der beiden Marken mit der Gegendrehung der Ringe.',
+ 'Verdächtige diesmal die blaue Marke selbst. Was würde eine Kamera sehen, die sich mit ihr dreht?',
+ 'Lege die vorige Aufnahme daneben. Die blaue Richtung hieß damals 37°. Woran erkennst du, ob dieser Vergleich heute noch gilt?',
+ 'Auch der Rahmen der Aufnahme kann sich drehen. Welche Differenz übersteht den Wechsel des Rahmens?',
+ 'Gib der blauen Marke einen bekannten Weg zurück. Vergleiche den Auftrag mit der Bewegung im Bild. Wo ist der fehlende Hundertstelgrad geblieben?',
+ 'Zwei Aufnahmen zeigen 37,01° und 36,97°. Wechsle zwischen den Erklärungen. Welche Zahl ändert sich erst, wenn du die festen Ringe mitliest?',
+ 'Folge dem weißen Strich. Liegt er in beiden Farbbändern? Verkleinere die Fehlergrenze und vergleiche eine Ablesung mit zweien.']
+const book=document.querySelector('#book'),zoom=document.querySelector('#zoom'),pad=n=>String(n).padStart(2,'0'),lab='A0_SCIENCE.html?view=patternleser&atlas=2#probe-'
+const page=n=>'tafel-'+pad(n),link=(dest,title,cl='')=>'<a class="'+cl+'" href="#'+dest+'">'+title+'</a>'
+const chapter=n=>chapters.find(c=>n>=c[1]&&n<=c[2])
+const mark=n=>'<img alt="'+plates[n-1][3]+'" src="'+plates[n-1][5]+'">'
+function seal(){
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>'<g transform="rotate('+360*i/n+')">'+fn(i)+'</g>').join('')
+ const group=[3,5,6,9,10,12]
+ return `<svg viewBox="-213 -213 426 426" role="img" aria-label="Zwei Ringe um Cubit. Oben kreuzt ein weißer Messstrich die Überlappung eines türkisfarbenen und eines violetten Kreisbogens." stroke="#eac383" fill="none">
+ <circle r="200" opacity=".5"/><circle r="179" opacity=".28"/>
+ ${repeat(128,i=>'<path d="M0 -195v'+(i%8?4:12)+'" opacity="'+(i%8?.47:1)+'"/>')}
+ <path d="M-145 -121 A189 189 0 0 1 43 -184" stroke="#77e9db" stroke-width="14" opacity=".78"/>
+ <path d="M-43 -184 A189 189 0 0 1 145 -121" stroke="#c3a9ff" stroke-width="14" opacity=".74"/>
+ <path d="M-43 -184 A189 189 0 0 1 43 -184" stroke="#e8f4ff" stroke-width="14" opacity=".4"/>
+ <path d="M0 -207V-175" stroke="#071722" stroke-width="6"/><path d="M0 -207V-175" stroke="white" stroke-width="2.6"/>
+ <circle r="162" stroke="#77e9db" opacity=".54"/><circle r="124" stroke="#c3a9ff" opacity=".65"/>
+ ${repeat(16,i=>'<path d="M0 -170V-80" stroke="#417081" opacity=".5" stroke-dasharray="2 5"/><circle cy="-162" fill="'+(group.includes(i)?'#88f3dc':'#0a1e2c')+'" stroke="#8aeddd" r="'+(group.includes(i)?6:2.5)+'"/><circle cy="-124" fill="'+(group.includes((i+8)%16)?'#c2a2ff':'#0a1e2c')+'" stroke="#ceadff" r="'+(group.includes((i+8)%16)?6:2.5)+'"/>')}
+ <path d="M0 -162A162 162 0 0 1 0 162" stroke="#84eadd" stroke-width="2.5"/><path d="M0 124A124 124 0 0 0 0 -124" stroke="#c7acff" stroke-width="2.5"/>
+ <path fill="#c7acff" stroke="none" d="M0 -124L15 -129L14 -118Z"/>
+ <path d="M0 -179V0" stroke-dasharray="4 5"/><circle cy="-162" r="8" fill="#ffce80"/><circle cy="-162" r="13"/>
+ ${repeat(8,()=>'<path d="M0 -87Q-66 -46 0 0Q66 -46 0 -87" stroke="#80e7d8" fill="#6ce2dc" fill-opacity=".08"/>')}
+ <circle r="16" stroke="#edba79"/><circle r="6" fill="#ffb182"/></svg>`
+}
+function cover(){
+ let resume='';try{const n=Number(localStorage.getItem('a0-atlas-II'));if(plates[n-1])resume=link(page(n),'Weiterlesen · '+pad(n))}catch{}
+ return '<section class="cover"><div><small>NEXAH　 /　 A0　 ·　 ATLAS II</small><h1>Pattern Reader</h1><p>Wie genau müssen wir hinsehen?</p><small>7 Kapitel　·　24 Tafeln　·　27 Versuche</small><nav>'+link('vorwort','Zum Vorwort →','turn')+link(page(23),'Kapitel VII · Ein Hundertstelgrad →')+'</nav></div>'+seal()+'</section><div class="line"><small>In sieben Kapiteln durch das Buch</small>'+resume+link('epilog','Epilog →')+'</div><div class="shelf">'+chapters.map(([r,a,b,t,q])=>link(page(a),mark([2,6,10,11,15,22,24][chapters.indexOf(chapter(a))])+'<small>'+r+'　 /　 '+pad(a)+' – '+pad(b)+'</small><h2>'+t+'</h2><p>'+q+'</p>','tile')).join('')+'</div>'
+}
+function trial(i,cl='trial'){const [k,t]=trials[i-1];return '<a class="'+cl+'" href="'+lab+k+'">'+pad(i)+' · '+t+' ↗</a>'}
+function index(all){
+ return '<small>Pattern Reader　 /　 Atlas II</small><h1>'+(all?'Die 27 Versuche':'Inhalt')+'</h1><p>'+(all?'Die ersten fünf Versuche teilen sich zwei Tafeln. Jeder Versuch führt oben im Labor zur zugehörigen Buchseite zurück.':'Wähle eine Tafel oder lies das Buch mit den Pfeiltasten von Anfang an.')+'</p><nav>'+link('vorwort','Vorwort')+link(all?'inhalt':'versuche',all?'Inhalt':'Versuchsregister')+link('epilog','Epilog')+'</nav><div class="index">'+chapters.map(([r,a,b,t])=>'<section><h2>'+r+'　'+t+'</h2>'+plates.slice(a-1,b).map((p,i)=>link(page(a+i),pad(a+i)+'　'+p[3])+(all?p[6].map(n=>trial(n)).join(''):'')).join('')+'</section>').join('')+'</div>'
+}
+function line(i){return '<nav class="line">'+link(i===1?'vorwort':page(i-1),'← '+(i===1?'Vorwort':'Zurück'))+'<small>Tafel '+pad(i)+' / 24</small>'+link(i===24?'epilog':page(i+1),(i===24?'Epilog':'Weiter')+' →','turn')+'</nav>'}
+function spread(n){
+ const [r,a,b,t,q]=chapter(n),p=plates[n-1]
+ try{localStorage.setItem('a0-atlas-II',String(n))}catch{}
+ return line(n)+'<small>'+r+'　 /　 '+t+'</small><div class="rail">'+chapters.map(([roman,start,end])=>'<a href="#'+page(start)+'" aria-label="Kapitel '+roman+'" '+(a===start?'aria-current="true"':'')+'>'+roman+' · '+pad(start)+'–'+pad(end)+'</a>').join('')+'</div><section class="page"><figure><button class="art" aria-label="Tafel vergrößern">'+mark(n)+'</button><figcaption>Bild öffnen und vergrößern　·　← → blättern</figcaption></figure><div><h1>'+p[3]+'</h1><p class="lead">'+cues[n-1]+'</p><small>Genau hinsehen</small><p>'+p[4]+'</p><small>Im Labor ausprobieren</small><div class="probe">'+p[6].map(j=>trial(j)).join('')+'</div><nav><a href="A0_SCIENCE.html?view=patternleser#pr-plate-'+n+'">Galerietafel '+pad(n)+'</a><a href="A0_SCIENCE.html?view=patternleser#patternleser-facts">Factsheet</a></nav></div></section>'+(n===b&&n<24?'<div class="line"><small>Nächstes Kapitel</small>'+link(page(n+1),chapter(n+1)[4]+' →')+'</div>':'')
+}
+function essay(end){
+ return '<article class="leaf">'+(end?`<small>Epilog　 /　 Nach Tafel 24</small><h1>Wo sich die Farben berühren</h1>
+ <p>37,01° auf der ersten Aufnahme, 36,97° auf der zweiten. Die Zahlen stimmen in beiden Geschichten bis zur letzten Stelle überein. In der einen hat sich der Rahmen schneller gedreht. In der anderen ist die blaue Marke ein Stück weiter zurückgelaufen.</p>
+ <p>Wir brauchen einen Zeugen außerhalb der beiden Bilder. Im Versuch übernehmen die festen Ringe diese Rolle. An ihnen liegen die erwarteten Werte gerade einmal <strong>0,01°</strong> auseinander.</p>
+ <p>Auf <a href="#tafel-24">Tafel 24</a> zeigt jedes Farbband, welche Messwerte zu einer Erklärung passen. Bei ±0,02° pro Ablesung überschneiden sich die Bänder. Fällt der weiße Strich in den gemeinsamen Bereich, bleiben beide Erklärungen möglich.</p>
+ <p>Wie schmal müssen die Bänder werden, damit die Entscheidung immer gelingt? Kennen wir den Start exakt, muss der Fehler der Endablesung unter <strong>0,005°</strong> liegen. Lesen wir beide Positionen ab, können sich die Fehler addieren. Dann brauchen wir weniger als <strong>0,0025°</strong> je Ablesung. Genau auf der Grenze teilen sich die Bänder noch einen Punkt.</p>
+ <p>Auf dem Umschlag steht der weiße Strich genau dort, wo beide Farben leuchten. Jetzt können wir sagen, was diesem Bild fehlt und wie genau wir beim nächsten Mal hinsehen müssen.</p>`:`<small>Vorwort　 /　 Ausgabe II</small><h1>Der Strich am Rand</h1>
+ <p>Stell dir vor, du findest zwei Fotografien einer Uhr. Der Zeiger steht auf beiden an derselben Stelle. Ist die Uhr stehen geblieben? Oder lag zwischen den Aufnahmen eine ganze Runde?</p>
+ <p>CHRONOS fragt, wie viel Geometrie die Zeit braucht. Der Pattern Reader beginnt mit dem, was von einer Bewegung übrig bleibt. Ein Bild. Eine goldene Ecke. Manchmal ein einziger Punkt aus dem Bild davor.</p>
+ <p>In den ersten Kapiteln suchen wir nach solchen Spuren. Sie helfen uns, Formen zu unterscheiden und Bilder zu ordnen. Dann gerät ausgerechnet der Rahmen in Bewegung, an dem wir alles ablesen.</p>
+ <p>In dieser Ausgabe gehen wir einen Schritt weiter. Wir lassen zwei verschiedene Bewegungen dieselben Bilder erzeugen. Ein zusätzlicher Blick auf einen festen Ring könnte die Frage entscheiden. Wie fein muss seine Skala sein?</p>
+ <p>Behalte beim Blättern den weißen Strich oben auf dem <a href="#cover">Umschlag</a> im Auge. Auf dem letzten Blatt begegnet er dir wieder.</p>`)+'</article><nav class="line">'+(end?link(page(24),'← Tafel 24')+link('cover','Zum Cover')+link('versuche','Alle Versuche →','turn'):link('cover','← Cover')+link(page(1),'Zur ersten Tafel →','turn'))+'</nav>'
+}
+const sequence=['cover','vorwort',...plates.map((p,i)=>page(i+1)),'epilog','versuche']
+function render(){
+ if(zoom.open)zoom.close()
+ const key=location.hash.slice(1)||'cover',n=sequence.indexOf(key)-1
+ book.innerHTML=key==='vorwort'||key==='epilog'?essay(key==='epilog'):['inhalt','versuche'].includes(key)?index(key==='versuche'):plates[n-1]?spread(n):cover()
+ document.title=(plates[n-1]?pad(n)+' · '+plates[n-1][3]:book.querySelector('h1').textContent)+' | A0 · Atlas II'
+ const art=book.querySelector('.art')
+ if(art)art.onclick=()=>{zoom.querySelector('b').textContent='Tafel '+pad(n);zoom.querySelector('div').innerHTML=mark(n);zoom.querySelector('div').className='';document.querySelector('#enlarge').textContent='Zoom +';zoom.showModal()}
+ book.focus({preventScroll:true});scrollTo(0,0)
+}
+document.querySelector('#close').onclick=()=>zoom.close()
+document.querySelector('#enlarge').onclick=e=>{const d=zoom.querySelector('div');e.target.textContent=d.classList.toggle('big')?'Einpassen':'Zoom +';d.scrollTo(0,0)}
+addEventListener('keydown',e=>{if(zoom.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+ const i=sequence.indexOf(location.hash.slice(1)||'cover'),j=i+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)
+ if(i>=0&&j!==i&&sequence[j]){e.preventDefault();location.hash=sequence[j]}})
+addEventListener('hashchange',render);render()
+</script></body></html>

@@ -1,15 +1,17 @@
 (function(root,factory){
-  const api=factory();
+  const base11=typeof module==='object'&&module.exports?require('./a0-base11-address.js'):root.A0Base11Address;
+  const api=factory(base11);
   if(typeof module==='object'&&module.exports)module.exports=api;
   if(root)root.A0PrimecubeModel=api;
-})(typeof window!=='undefined'?window:globalThis,function(){
+})(typeof window!=='undefined'?window:globalThis,function(base11){
   'use strict';
 
   const VERSION='1.58.0';
   const MAX_N=1111;
   const GRID_COLUMNS=37;
-  const CUBE_SIZE=11;
+  const {CUBE_SIZE,address:continuedCubeAddress}=base11;
   const LAYER_AREA=CUBE_SIZE*CUBE_SIZE;
+  const PI_BRIDGE_ADDRESSES=Object.freeze(Array.from({length:3},(_,z)=>113+z*LAYER_AREA));
   const LAYER_CLOSURES=Object.freeze(Array.from({length:9},(_,i)=>(i+1)*LAYER_AREA));
   const GAP=Object.freeze({
     leftTwin:Object.freeze([659,661]),
@@ -97,8 +99,7 @@
 
   function cubeAddress(n){
     if(!Number.isInteger(n)||n<1||n>MAX_N)throw new RangeError(`n must be 1..${MAX_N}`);
-    const q=n-1;
-    return Object.freeze({x:q%CUBE_SIZE,y:Math.floor(q/CUBE_SIZE)%CUBE_SIZE,z:Math.floor(q/(CUBE_SIZE*CUBE_SIZE))});
+    return continuedCubeAddress(n);
   }
 
   function cubeNumber(address){
@@ -194,7 +195,7 @@
       schema:'nexah.a0.primecube-seam-shadow/1.0.0',role:'EXTRAPOLATED_TENTH_LAYER_CLOSURE',
       n,multiplier:10,prime:false,factorization:'2 · 5 · 11²',
       grid:Object.freeze({column:q%GRID_COLUMNS,row:Math.floor(q/GRID_COLUMNS)}),
-      extendedCube:Object.freeze({x:q%CUBE_SIZE,y:Math.floor(q/CUBE_SIZE)%CUBE_SIZE,z:Math.floor(q/LAYER_AREA)}),
+      extendedCube:continuedCubeAddress(n),
       base11:Object.freeze({number:toBase11(n),address:toBase11(q)}),
       previousClosure:LAYER_CLOSURES.at(-1),carrierMax:MAX_N,missingFromCarrier:n-MAX_N,nextFullCubeClosure:CUBE_SIZE**3,
       carrierStatus:'OUTSIDE_1_TO_1111',
@@ -559,8 +560,7 @@
 
   function fullCubeAddress(n){
     if(!Number.isInteger(n)||n<1||n>CUBE_SIZE**3)throw new RangeError(`n must be 1..${CUBE_SIZE**3}`);
-    const i=n-1;
-    return Object.freeze({x:i%CUBE_SIZE,y:Math.floor(i/CUBE_SIZE)%CUBE_SIZE,z:Math.floor(i/LAYER_AREA)});
+    return continuedCubeAddress(n);
   }
 
   function shadowCubeEnvelopeRecord(reach=220){
@@ -1033,9 +1033,11 @@
     });
   }
 
+  const foldPivot=Object.freeze({x:(CUBE_SIZE-1)/2,z:4.5});
+
   function foldAddress(n,intensity=0){
     const a=cubeAddress(n),phase=gapPhase(n),f=Math.max(0,Math.min(1,Number(intensity)||0));
-    const theta=phase.t*f*Math.PI/2,cx=(CUBE_SIZE-1)/2,cz=4.5,dx=a.x-cx,dz=a.z-cz;
+    const theta=phase.t*f*Math.PI/2,{x:cx,z:cz}=foldPivot,dx=a.x-cx,dz=a.z-cz;
     return Object.freeze({
       x:cx+dx*Math.cos(theta)-dz*Math.sin(theta),
       y:a.y,
@@ -1045,6 +1047,50 @@
       angleDegrees:theta*180/Math.PI,
       inverse:'RETURN_BY_RETAINED_SOURCE_N'
     });
+  }
+
+  function fold726Record(intensity){
+    const anchor=6*LAYER_AREA;
+    const cut=step=>[anchor,anchor-step,anchor-2*step].map(n=>foldAddress(n,intensity));
+    const x=cut(1),y=cut(CUBE_SIZE);
+    const subtract=(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
+    const u=subtract(x[0],x[1]),v=subtract(y[0],y[1]);
+    // Both inward stencils end at the same corner. Use one oriented plane for all signed offsets.
+    const normal={x:u.y*v.z-u.z*v.y,y:u.z*v.x-u.x*v.z,z:u.x*v.y-u.y*v.x};
+    const dotNormal=p=>(normal.x*p.x+normal.y*p.y+normal.z*p.z)/Math.hypot(normal.x,normal.y,normal.z);
+    const second=points=>dotNormal(subtract(subtract(points[0],points[1]),subtract(points[1],points[2])));
+    const xx=second(x),yy=second(y);
+    const xy=dotNormal(subtract(u,subtract(y[1],foldAddress(anchor-1-CUBE_SIZE,intensity))));
+    const polar=point=>{
+      const dx=point.x-foldPivot.x,dz=point.z-foldPivot.z;
+      return {radius:Math.hypot(dx,dz),angle:Math.atan2(dz,dx)};
+    };
+    const frame=[x[0],foldAddress(anchor+LAYER_AREA,intensity)].map(point=>({
+      point,source:polar(point.source.address),folded:polar(point),
+    }));
+    const deltaDegrees=frame[1].point.angleDegrees-frame[0].point.angleDegrees;
+    const line=[1,2,3].map(step=>foldAddress(anchor+step*LAYER_AREA,intensity));
+    const first=line[0],axis=subtract(line[2],first),relative=subtract(x[0],first);
+    const fraction=(relative.x*axis.x+relative.z*axis.z)/(axis.x**2+axis.z**2);
+    const foot={x:first.x+fraction*axis.x,y:first.y,z:first.z+fraction*axis.z};
+    const offset=(relative.x*axis.z-relative.z*axis.x)/Math.hypot(axis.x,axis.z);
+    const origin=x[0].source.address;
+    // Undo the three points' shared angle. The nonzero crossing solves
+    // dx * cos(delta) + dz * sin(delta) = dx, hence tan(delta / 2) = dz / dx.
+    const alignmentIntensity=2*Math.atan2(origin.z-foldPivot.z,origin.x-foldPivot.x)/((1-gapPhase(anchor).t)*Math.PI/2);
+    const ends=[.21,.31].map(fold=>{
+      const point=foldAddress(line[1].source.n,fold);
+      return {fold,point,...polar(point)};
+    });
+    const chordVector=subtract(ends[1].point,ends[0].point);
+    const chordLength=Math.hypot(chordVector.x,chordVector.z);
+    const chordRadians=2*Math.asin(chordLength/(2*ends[0].radius));
+    return {
+      anchor,cuts:{x,y},second:{xx,yy,xy,det:xx*yy-xy*xy},frame,
+      deltaDegrees,deltaRadians:deltaDegrees*Math.PI/180,
+      alignment:{intensity:alignmentIntensity,line,foot,offset},
+      chord:{ends,length:chordLength,radians:chordRadians},
+    };
   }
 
   function hingeAddress(n,intensity=0){
@@ -1644,5 +1690,5 @@
     });
   }
 
-  return Object.freeze({VERSION,MAX_N,GRID_COLUMNS,CUBE_SIZE,LAYER_AREA,LAYER_CLOSURES,GAP,UNIT_FACTORS_METRES,MILLENNIUM_TOTAL,MILLENNIUM_DIVISORS,isPrime,sieve,divisors,primeFactorization,mod,gcd,multiplicativeOrder,modularPower,constellationGroups,cubeAddress,cubeNumber,fullCubeAddress,gridAddress,residueRecord,toBase11,diceAddress,diceNumber,hammingDistance,hRecord,orientationPath,layerClosureRecord,carrierFillRecord,seamShadowRecord,shadowCubeEnvelopeRecord,criticalLineRootTopologyRecord,thothKhipuKnotRecord,szChiralityLabRecord,gapPhase,rootGap,cubeRootGap,rootRulerRecord,rootRecord,theodorosRecord,rootGeometryRecord,squareSeamTriangleRecord,centeredPlateWindowRecord,lokiChassisRecord,splinterBookFoldRecord,mathfieldCouplingDeckRecord,pentagonCurtainControlRecord,transversalPlaneScienceReturnRecord,wheelGate13Record,alphaBetaFixedPointRecord,contractDemoCoverageRecord,fractalDirectFieldRecord,alJabrDotLensRecord,viewInvarianceAuditRecord,returnSeam4774Record,draftDriftHousingRecord,scarabControlLensRecord,foldAddress,hingeAddress,transition661Record,dualGridOrientationRecord,sliceAtlasRecord,eulerCompassRecord,qCubeAddress,mz24CompassRecord,qCubeRecord,unitRootShearRecord,millenniumGridRecord,windowSequence111213Record,yugoJogiFusionRecord,tliftJanusAdapterRecord,buildDataset,numberRecord});
+  return Object.freeze({VERSION,MAX_N,GRID_COLUMNS,CUBE_SIZE,LAYER_AREA,PI_BRIDGE_ADDRESSES,LAYER_CLOSURES,GAP,UNIT_FACTORS_METRES,MILLENNIUM_TOTAL,MILLENNIUM_DIVISORS,isPrime,sieve,divisors,primeFactorization,mod,gcd,multiplicativeOrder,modularPower,constellationGroups,cubeAddress,cubeNumber,continuedCubeAddress,fullCubeAddress,gridAddress,residueRecord,toBase11,diceAddress,diceNumber,hammingDistance,hRecord,orientationPath,layerClosureRecord,carrierFillRecord,seamShadowRecord,shadowCubeEnvelopeRecord,criticalLineRootTopologyRecord,thothKhipuKnotRecord,szChiralityLabRecord,gapPhase,rootGap,cubeRootGap,rootRulerRecord,rootRecord,theodorosRecord,rootGeometryRecord,squareSeamTriangleRecord,centeredPlateWindowRecord,lokiChassisRecord,splinterBookFoldRecord,mathfieldCouplingDeckRecord,pentagonCurtainControlRecord,transversalPlaneScienceReturnRecord,wheelGate13Record,alphaBetaFixedPointRecord,contractDemoCoverageRecord,fractalDirectFieldRecord,alJabrDotLensRecord,viewInvarianceAuditRecord,returnSeam4774Record,draftDriftHousingRecord,scarabControlLensRecord,foldAddress,fold726Record,hingeAddress,transition661Record,dualGridOrientationRecord,sliceAtlasRecord,eulerCompassRecord,qCubeAddress,mz24CompassRecord,qCubeRecord,unitRootShearRecord,millenniumGridRecord,windowSequence111213Record,yugoJogiFusionRecord,tliftJanusAdapterRecord,buildDataset,numberRecord});
 });

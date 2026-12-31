@@ -1,0 +1,2 @@
+SELECT source_id,ra,dec,parallax,parallax_error,pmra,pmdec,pmra_error,pmdec_error,pmra_pmdec_corr,random_index
+FROM gaiadr3.gaia_source WHERE random_index < 60000000 AND parallax BETWEEN 6.17 AND 8.70 AND parallax_over_error > 10 AND ruwe < 1.4 AND pmra_pmdec_corr IS NOT NULL

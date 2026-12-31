@@ -8,6 +8,7 @@
   const SCHEMA='a0.fibonacci-crt-clock/1.0.0';
   const MODULI=Object.freeze([7,11,37]);
   const PERIODS=Object.freeze({7:16,11:10,37:76,joint:1520});
+  const TRIBONACCI_PERIODS=Object.freeze({7:48,11:110,37:469,joint:1238160});
   const CARRIER=7*11*37;
   const ROLES=Object.freeze(['A','B','SUM']);
   const VIEWS=Object.freeze(['RECURRENCE','GOLDEN','UNIFORM']);
@@ -33,6 +34,35 @@
     let a=0,b=1;
     for(let step=0;step<index;step+=1)[a,b]=[b,(a+b)%modulus];
     return Object.freeze([a,b]);
+  }
+  function nextTribonacci([a,b,c],modulus){
+    return [b,c,(a+b+c)%modulus];
+  }
+  function tribonacciZeroIndices(modulus){
+    ensure(MODULI.includes(modulus),'TRIBONACCI_MODULUS_INVALID');
+    let triple=[0,1,1];
+    const hits=[];
+    for(let index=0;index<TRIBONACCI_PERIODS[modulus];index+=1){
+      if(triple[0]===0)hits.push(index);
+      triple=nextTribonacci(triple,modulus);
+    }
+    return Object.freeze(hits);
+  }
+  function compareRecurrences(index){
+    ensure(Number.isSafeInteger(index)&&index>=0&&index<=TRIBONACCI_PERIODS.joint,'RECURRENCE_INDEX_INVALID');
+    const rows=MODULI.map(modulus=>{
+      const pair=fibPairMod(index%PERIODS[modulus],modulus);
+      let triple=[0,1,1];
+      const steps=index%TRIBONACCI_PERIODS[modulus];
+      for(let step=0;step<steps;step+=1)triple=nextTribonacci(triple,modulus);
+      const [a,b,c]=triple;
+      return {
+        modulus,pair,triple,
+        fibonacciReturn:pair[0]===0&&pair[1]===1,
+        tribonacciReturn:a===0&&b===1&&c===1
+      };
+    });
+    return {angle:angleFor('GOLDEN',index),rows};
   }
   function fibPairBigInt(index){
     ensure(Number.isInteger(index)&&index>=0,'FIB_INDEX_INVALID');
@@ -153,5 +183,5 @@
   }
   function mountAll(doc=globalThis.document){if(!doc)return[];return[...doc.querySelectorAll('[data-fibonacci-crt-clock]')].map(mount)}
   if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>mountAll(document),{once:true});else mountAll(document)}
-  return{SCHEMA,MODULI,PERIODS,CARRIER,ROLES,VIEWS,gcd,lcm,crt,fibPairMod,fibPairBigInt,pisanoPeriod,taggedAddress,angleFor,state,buildReceipt,validate,svgFor,mount,mountAll};
+  return{SCHEMA,MODULI,PERIODS,TRIBONACCI_PERIODS,CARRIER,ROLES,VIEWS,gcd,lcm,crt,fibPairMod,compareRecurrences,tribonacciZeroIndices,fibPairBigInt,pisanoPeriod,taggedAddress,angleFor,state,buildReceipt,validate,svgFor,mount,mountAll};
 });
